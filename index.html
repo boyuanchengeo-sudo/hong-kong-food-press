@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mainland brands in Hong Kong · Source collection</title>
+<script>if (self !== top) document.documentElement.classList.add('story-window');</script>
 <style>
 :root{color-scheme:light;--ink:#123d34;--soft:#45635a;--paper:#f7f5ed;--line:#bdc9bb;--terra:#a6472b;--serif:"Instrument Serif","Iowan Old Style",Georgia,serif;--sans:"DM Sans","Avenir Next",Arial,sans-serif}*{box-sizing:border-box}html{background:var(--paper)}body{color:var(--ink);margin:0;font:16px/1.5 var(--sans);min-height:100vh;background:radial-gradient(ellipse at 91% 23%,#e8ecdf 0,transparent 58%),var(--paper)}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #9e4d26;outline-offset:5px}button{color:inherit}a{color:inherit}button,[role=button],a{-webkit-tap-highlight-color:transparent}button:disabled{cursor:auto}main{max-width:1310px;padding:clamp(20px,4.4vw,66px);margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:15px;border-block:1px solid var(--ink);padding:10px 0 9px;font:600 11px/1.5 var(--sans);letter-spacing:.145em;text-transform:uppercase}header span:last-child{color:var(--soft);letter-spacing:.08em}button.flat{border:1px solid var(--ink);border-radius:30px;background:transparent;padding:8px 16px;letter-spacing:0;font-size:14px;font-weight:600}
 [hidden]{display:none!important}
@@ -11,6 +12,23 @@ h1,h2,h3,p{margin:0}.intro h1{font:normal clamp(45px,5.3vw,78px)/1.01 var(--seri
 @media(max-width:580px){main{padding:16px 18px 22px}header{font-size:9px}.intro{grid-template-columns:1fr;padding:26px 0 10px;min-height:0;gap:4px}.intro h1{font-size:clamp(41px,11.5vw,58px);max-width:15ch}.intro-text>p{margin:12px 0 17px;font-size:15px;max-width:42ch}.primary{padding:9px 16px;font-size:14px}.pile{height:260px}.paper{width:42%;max-width:151px}.foot{gap:6px 18px;font-size:12px}.library{padding-top:23px}.library-head{align-items:flex-start;gap:9px}.library-head .flat{flex:none;padding:6px 10px;font-size:12px}.grid{grid-template-columns:1fr;gap:10px}.card{min-height:0}.card h3{font-size:25px}.tabs{margin:17px 0 13px;gap:5px}.tabs button{padding:5px 9px;font-size:12px}.library-head p{font-size:13px}.card .note{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .card-head{display:flex;align-items:center;gap:10px}.card-head h3{flex:1}.mini-cover{width:43px;height:54px;object-fit:cover;object-position:top;border:1px solid var(--line);margin-top:7px;transform:rotate(4deg)}
+
+/* Keep the closed clipping stack and its source counts within the StoryMap window. */
+.story-window main:has(#intro:not([hidden])) {
+  width: min(100%, 1160px);
+  height: 100vh;
+  margin-inline: auto;
+  padding: clamp(9px, 2.4vh, 20px) clamp(20px, 3vw, 46px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.story-window main:has(#intro:not([hidden])) header {padding-block:6px}
+.story-window .intro {min-height:0;padding:10px 0;gap:4%}
+.story-window .intro h1 {font-size:clamp(39px, min(5vw, 11vh), 66px)}
+.story-window .intro-text>p {margin:clamp(7px,2.2vh,16px) 0 clamp(10px,2.5vh,18px);font-size:clamp(15px,1.35vw,18px);line-height:1.42}
+.story-window .pile {height:min(65vh,370px)}
+.story-window .paper {width:min(54%,36vh,225px)}
+.story-window .foot {padding-top:8px}
 </style></head><body><main><header><span>Hong Kong Food Atlas</span><span>Research background</span></header>
 <section id="intro" class="intro" aria-labelledby="introTitle"><div class="intro-text"><h1 id="introTitle">Mainland brands on <em>Hong Kong’s streets</em></h1><p>A queue for tea, a new noodle shop, five cafés opening at once. Browse the headlines and reports behind these changes across Hong Kong.</p><button id="open" class="primary" aria-expanded="false" aria-controls="library">Spread the clippings <span aria-hidden="true">↗</span></button></div><button id="pile" class="pile" aria-label="Spread the source cards" aria-expanded="false" aria-controls="library"></button></section>
 <section id="library" class="library" aria-labelledby="libraryTitle" hidden><div class="library-head"><div><h2 id="libraryTitle" tabindex="-1">Reports and clippings</h2><p>Choose a card to read the story or watch the original report.</p></div><button id="close" class="flat" type="button">↙ Restack</button></div><div class="tabs" id="filters" role="group" aria-label="Filter sources"></div><span id="status" class="sr" role="status"></span><div class="grid" id="grid"></div><p class="libnote">Dates on the cards are publication dates. A few later pieces look back on the 2016–2025 study period.</p></section>
