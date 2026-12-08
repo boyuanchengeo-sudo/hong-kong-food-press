@@ -1,0 +1,1429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6ef">
+<title>How close were new stores to earlier openings? · Hong Kong Food Atlas</title>
+<style>
+:root{
+  --paper:#f7f6ef;
+  --surface:#fdfcf6;
+  --ink:#173b35;
+  --muted:#546b62;
+  --brick:#9e412a;
+  --sage:#3a775d;
+  --line:#cbd2c4;
+  --sea:#dce9e6;
+  --serif:"Iowan Old Style","Baskerville",Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI","PingFang HK",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+html.in-story,html.in-story body{overflow:clip}
+button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,svg:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #bd5e2b;outline-offset:2px;border-radius:3px}
+button:disabled{opacity:.42;cursor:default}
+h1,h2,h3,p{margin:0}
+
+.wrap{
+  width:min(1180px,100%);
+  margin-inline:auto;
+  padding:12px clamp(16px,2.8vw,36px) 12px;
+}
+.hero{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px 24px;
+  padding-bottom:10px;
+  border-bottom:2px solid var(--ink);
+}
+.kicker{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:3px;
+}
+.kicker i{
+  display:inline-block;
+  width:22px;
+  height:1px;
+  background:var(--brick);
+}
+.hero h1{
+  font:normal clamp(26px,2.9vw,35px)/1.08 var(--serif);
+  letter-spacing:-.025em;
+  color:var(--ink);
+}
+.hero h1 em{
+  font-style:italic;
+  color:var(--brick);
+}
+.hero-stats{
+  display:flex;
+  gap:22px;
+  flex:none;
+  padding-bottom:2px;
+}
+.hero-stats div{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  white-space:nowrap;
+}
+.hero-stats b{
+  font:normal 24px/1.06 var(--serif);
+  font-variant-numeric:lining-nums tabular-nums;
+  color:var(--ink);
+}
+.hero-stats span{
+  font-size:11.5px;
+  color:var(--muted);
+}
+
+.actioncue{
+  margin:9px 0 10px;
+  padding:3px 0 3px 12px;
+  border-inline-start:3px solid var(--brick);
+  color:var(--ink);
+  font-size:14.5px;
+  line-height:1.42;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 12px;
+}
+.actioncue strong{font-weight:650}
+.actioncue span{font-size:13.5px;color:var(--muted)}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 16px;
+  margin-bottom:10px;
+}
+.play-controls{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+}
+.pill{
+  border:1px solid #9eae9f;
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--ink);
+  padding:6px 13px;
+  font-size:13.5px;
+  font-weight:600;
+  line-height:1.2;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+.pill:hover:not(:disabled){
+  border-color:var(--ink);
+  background:#eaefe4;
+}
+.pill.primary{
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+.pill.primary:hover:not(:disabled){
+  background:#235048;
+  border-color:#235048;
+}
+.pill[aria-pressed="true"]:not(.primary){
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 18px;
+  font-size:14px;
+  font-weight:500;
+  color:var(--ink);
+}
+.legend-item{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap;
+}
+.legend-swatch{
+  width:28px;
+  height:14px;
+  flex:none;
+  display:block;
+}
+
+.panels{
+  display:grid;
+  grid-template-columns:minmax(0,680fr) minmax(0,436fr);
+  gap:24px;
+  align-items:start;
+}
+.panel{
+  min-width:0;
+  border-top:1px solid var(--ink);
+  padding-top:8px;
+}
+.panel-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:2px;
+}
+.panel h2{
+  font:normal 21px/1.15 var(--serif);
+  letter-spacing:-.015em;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.panel-sub{
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:5px;
+  line-height:1.3;
+}
+.status-badge{
+  font-variant-numeric:lining-nums tabular-nums;
+  font-size:13.5px;
+  font-weight:650;
+  color:var(--muted);
+  white-space:nowrap;
+  padding:2px 9px;
+  border-radius:999px;
+  background:transparent;
+  transition:background-color .15s ease,color .15s ease;
+}
+.status-badge.active{
+  color:var(--brick);
+  background:#f2e5df;
+}
+
+.chart-frame{
+  position:relative;
+}
+.chart-svg{
+  display:block;
+  width:100%;
+  height:auto;
+  overflow:visible;
+  user-select:none;
+}
+.axis-label{
+  font-family:var(--sans);
+  font-size:14px;
+  fill:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.unit-label{
+  font-family:var(--sans);
+  font-size:13px;
+  font-weight:600;
+  fill:var(--muted);
+}
+.gridline{
+  stroke:var(--line);
+  stroke-width:1;
+  stroke-opacity:.72;
+}
+.baseline{
+  stroke:var(--ink);
+  stroke-width:1.25;
+}
+.period-band-label{
+  font-family:var(--sans);
+  font-size:12.5px;
+  font-weight:600;
+  fill:var(--muted);
+  letter-spacing:.02em;
+}
+.period-band-label.active{
+  fill:var(--ink);
+}
+.direct-val{
+  font-family:var(--sans);
+  font-size:13.5px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  paint-order:stroke;
+  stroke:var(--paper);
+  stroke-width:4;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+.hit-col{
+  fill:transparent;
+  cursor:pointer;
+}
+.hit-col:hover{
+  fill:rgba(23,59,53,.045);
+}
+
+.year-strip{
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:2px;
+  margin-top:4px;
+  padding-left:6.8%;
+  padding-right:1.4%;
+}
+.year-btn{
+  border:1px solid transparent;
+  border-radius:4px;
+  background:transparent;
+  color:var(--muted);
+  font-size:14px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  padding:4px 0;
+  text-align:center;
+  transition:all .12s ease;
+}
+.year-btn:hover{
+  color:var(--ink);
+  border-color:var(--line);
+  background:var(--surface);
+}
+.year-btn[aria-pressed="true"]{
+  background:var(--brick);
+  color:#fffdf8;
+  border-color:var(--brick);
+}
+.year-btn.in-period:not([aria-pressed="true"]){
+  background:var(--sea);
+  color:var(--ink);
+}
+
+.period-strip{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin-top:4px;
+  padding-left:13.5%;
+  padding-right:4.5%;
+}
+.period-btn{
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:var(--surface);
+  color:var(--ink);
+  font-size:14px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  padding:4px 2px;
+  text-align:center;
+  transition:all .12s ease;
+}
+.period-btn:hover{
+  border-color:var(--ink);
+  background:#eaefe4;
+}
+.period-btn[aria-pressed="true"]{
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+
+.readout-card{
+  margin-top:9px;
+  padding:8px 12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:5px;
+}
+.readout-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:6px;
+  padding-bottom:4px;
+  border-bottom:1px solid #e1e5db;
+}
+.readout-title{
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--ink);
+}
+.readout-sub{
+  font-size:12px;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.metric{
+  min-width:0;
+}
+.metric-label{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:1px;
+  white-space:nowrap;
+}
+.metric-val{
+  font:normal 20px/1.15 var(--serif);
+  font-variant-numeric:lining-nums tabular-nums;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.metrics.compact{
+  grid-template-columns:1.34fr 0.92fr 0.88fr;
+  gap:10px;
+}
+.metrics.compact .metric-val{
+  font-size:clamp(14px,1.18vw,16.5px);
+}
+.metric-val.same{color:var(--brick)}
+.metric-n{
+  font-size:11.5px;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+  margin-top:1px;
+}
+.sym{
+  display:inline-block;
+  width:8.5px;
+  height:8.5px;
+  flex:none;
+}
+.sym.same{background:var(--brick)}
+.sym.diff{
+  width:0;height:0;
+  border-left:4.5px solid transparent;
+  border-right:4.5px solid transparent;
+  border-bottom:8.5px solid var(--sage);
+}
+.sym.any{background:var(--ink);border-radius:50%}
+
+.foot{
+  margin-top:10px;
+  padding-top:8px;
+  border-top:1px solid var(--line);
+}
+.source-line{
+  font-size:12.5px;
+  color:var(--muted);
+  line-height:1.42;
+}
+.methods-drawer{
+  margin-top:5px;
+}
+.methods-drawer summary{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:13.5px;
+  font-weight:650;
+  color:var(--ink);
+  padding:2px 0;
+  list-style:none;
+}
+.methods-drawer summary::-webkit-details-marker{display:none}
+.methods-drawer summary::before{
+  content:"▸";
+  font-size:12px;
+  color:var(--brick);
+  transition:transform .15s ease;
+}
+.methods-drawer[open] summary::before{
+  transform:rotate(90deg);
+}
+.methods-drawer summary:hover{color:var(--brick)}
+.drawer-body{
+  margin-top:7px;
+  padding:9px 12px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:5px;
+  font-size:12.5px;
+  color:var(--muted);
+}
+.drawer-body p{
+  margin-bottom:7px;
+  line-height:1.44;
+  max-width:105ch;
+}
+.data-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+.data-table th,.data-table td{
+  padding:3.5px 4px;
+  border-bottom:1px solid #e1e5db;
+  text-align:right;
+  white-space:nowrap;
+}
+.data-table th:first-child,.data-table td:first-child{
+  text-align:left;
+  font-weight:650;
+  padding-right:8px;
+}
+.data-table thead th{
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--muted);
+  border-bottom:1px solid var(--line);
+}
+.data-table .sep{
+  border-left:1.5px solid var(--line);
+  padding-left:8px;
+}
+.data-table .hl{
+  background:#e5ede2;
+  font-weight:700;
+  color:var(--ink);
+}
+
+/* Keep full chart and typography scale inside StoryMap; rely on iframe.resize postMessage */
+html.in-story,html.in-story body{overflow:hidden}
+
+@media (max-width:1020px){
+  .panels{grid-template-columns:1fr;gap:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pill,.status-badge,.year-btn,.period-btn{transition:none}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+  <header class="hero">
+    <div>
+      <p class="kicker">Opening patterns <i aria-hidden="true"></i> Hong Kong, 2016–2025</p>
+      <h1>How close were new stores to <em>earlier openings</em>?</h1>
+    </div>
+    <div class="hero-stats" aria-label="Dataset summary">
+      <div><b>831</b><span>openings</span></div>
+      <div><b>10</b><span>years</span></div>
+      <div><b>3</b><span>periods</span></div>
+    </div>
+  </header>
+
+  <p class="actioncue">
+    <strong>Play the years to trace the median distance to an earlier opening.</strong>
+    <span>Select any year or use Left / Right arrows to highlight its matching period.</span>
+  </p>
+
+  <div class="toolbar">
+    <div class="play-controls" role="group" aria-label="Year playback controls">
+      <button type="button" class="pill primary" id="btn-play">Play years</button>
+      <button type="button" class="pill" id="btn-pause" disabled>Pause</button>
+      <button type="button" class="pill" id="btn-prev">Previous year</button>
+      <button type="button" class="pill" id="btn-next">Next year</button>
+      <button type="button" class="pill" id="btn-replay">Replay</button>
+      <button type="button" class="pill" id="btn-all" aria-pressed="true">Show all years</button>
+    </div>
+
+    <div class="legend" aria-label="Series legend">
+      <span class="legend-item">
+        <svg class="legend-swatch" viewBox="0 0 28 14" aria-hidden="true">
+          <line x1="1" y1="7" x2="27" y2="7" stroke="#9e412a" stroke-width="2.6"/>
+          <rect x="10" y="3" width="8" height="8" fill="#9e412a" stroke="#f7f6ef" stroke-width="1"/>
+        </svg>
+        Same brand
+      </span>
+      <span class="legend-item">
+        <svg class="legend-swatch" viewBox="0 0 28 14" aria-hidden="true">
+          <line x1="1" y1="7" x2="27" y2="7" stroke="#3a775d" stroke-width="2.3" stroke-dasharray="5 3"/>
+          <polygon points="14,2 19,11.5 9,11.5" fill="#3a775d" stroke="#f7f6ef" stroke-width="1"/>
+        </svg>
+        Different brand
+      </span>
+      <span class="legend-item">
+        <svg class="legend-swatch" viewBox="0 0 28 14" aria-hidden="true">
+          <line x1="1" y1="7" x2="27" y2="7" stroke="#173b35" stroke-width="2.3"/>
+          <circle cx="14" cy="7" r="4.2" fill="#173b35" stroke="#f7f6ef" stroke-width="1"/>
+        </svg>
+        Any brand
+      </span>
+    </div>
+  </div>
+
+  <section class="panels" aria-label="Annual and period median distance charts">
+    <!-- Left panel: Annual medians -->
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Annual medians</h2>
+        <span class="status-badge" id="annual-badge" aria-live="polite">2016–2025 · all years</span>
+      </div>
+      <p class="panel-sub">Metres to nearest earlier opening (2016–2025)</p>
+      <div class="chart-frame">
+        <svg id="annual-svg" class="chart-svg" viewBox="0 0 680 264" preserveAspectRatio="xMidYMid meet"
+             tabindex="0" role="group"
+             aria-label="Annual median distance to the nearest earlier store, 2016 to 2025. Use Left and Right arrow keys to step by year, or press Space to play or pause.">
+        </svg>
+      </div>
+      <div class="year-strip" id="year-strip" role="group" aria-label="Select a year"></div>
+      <div class="readout-card" aria-live="polite">
+        <div class="readout-head">
+          <span class="readout-title" id="annual-readout-title"></span>
+          <span class="readout-sub" id="annual-readout-sub"></span>
+        </div>
+        <div class="metrics" id="annual-metrics"></div>
+      </div>
+    </article>
+
+    <!-- Right panel: Period medians -->
+    <article class="panel">
+      <div class="panel-head">
+        <h2>Period medians</h2>
+        <span class="status-badge" id="period-badge" aria-live="polite">All 3 periods</span>
+      </div>
+      <p class="panel-sub">Recomputed across all eligible stores in each period</p>
+      <div class="chart-frame">
+        <svg id="period-svg" class="chart-svg" viewBox="0 0 436 264" preserveAspectRatio="xMidYMid meet"
+             tabindex="0" role="group"
+             aria-label="Period median distance to the nearest earlier store across 2016–2019, 2020–2022, and 2023–2025.">
+        </svg>
+      </div>
+      <div class="period-strip" id="period-strip" role="group" aria-label="Select a period"></div>
+      <div class="readout-card" aria-live="polite">
+        <div class="readout-head">
+          <span class="readout-title" id="period-readout-title"></span>
+          <span class="readout-sub" id="period-readout-sub"></span>
+        </div>
+        <div class="metrics" id="period-metrics"></div>
+      </div>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <p class="source-line">
+      Hong Kong, 2016–2025 (831 recorded openings). Reference stores opened strictly earlier than the store’s opening year and may include pre-2016 records. Period medians are recomputed across all eligible openings in each period; stores without an earlier same-brand opening are excluded from the same-brand median.
+    </p>
+    <details class="methods-drawer" id="details-drawer">
+      <summary>View annual and period table &amp; method notes</summary>
+      <div class="drawer-body">
+        <p>
+          Straight-line distances (metres, Hong Kong 1980 Grid) measure each opening to the nearest store with a strictly earlier opening year: <em>Any brand</em>, <em>Same brand</em>, or <em>Different brand</em>. Missing same-brand entries occur when a brand has no prior recorded opening in Hong Kong (235 of 831 openings).
+        </p>
+        <table class="data-table" id="summary-table" aria-label="Annual and period median distances in metres">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </footer>
+</main>
+
+<script id="chart-data" type="application/json">{"totalOpenings": 831, "years": [{"year": 2016, "phase": "2016-2019", "total": 40, "any": {"median": 543.1, "n": 40}, "same": {"median": 1311.62, "n": 33}, "diff": {"median": 598.95, "n": 40}}, {"year": 2017, "phase": "2016-2019", "total": 51, "any": {"median": 169.25, "n": 51}, "same": {"median": 1436.73, "n": 33}, "diff": {"median": 208.76, "n": 51}}, {"year": 2018, "phase": "2016-2019", "total": 49, "any": {"median": 215.16, "n": 49}, "same": {"median": 4221.18, "n": 32}, "diff": {"median": 233.08, "n": 49}}, {"year": 2019, "phase": "2016-2019", "total": 63, "any": {"median": 132.84, "n": 63}, "same": {"median": 6225.74, "n": 41}, "diff": {"median": 136.16, "n": 63}}, {"year": 2020, "phase": "2020-2022", "total": 45, "any": {"median": 148.0, "n": 45}, "same": {"median": 2778.8, "n": 42}, "diff": {"median": 149.26, "n": 45}}, {"year": 2021, "phase": "2020-2022", "total": 57, "any": {"median": 143.5, "n": 57}, "same": {"median": 1678.83, "n": 49}, "diff": {"median": 143.5, "n": 57}}, {"year": 2022, "phase": "2020-2022", "total": 37, "any": {"median": 141.98, "n": 37}, "same": {"median": 3290.32, "n": 35}, "diff": {"median": 141.98, "n": 37}}, {"year": 2023, "phase": "2023-2025", "total": 77, "any": {"median": 72.63, "n": 77}, "same": {"median": 1721.37, "n": 33}, "diff": {"median": 72.73, "n": 77}}, {"year": 2024, "phase": "2023-2025", "total": 178, "any": {"median": 63.36, "n": 178}, "same": {"median": 2492.83, "n": 114}, "diff": {"median": 65.34, "n": 178}}, {"year": 2025, "phase": "2023-2025", "total": 234, "any": {"median": 62.65, "n": 234}, "same": {"median": 3901.11, "n": 184}, "diff": {"median": 63.7, "n": 234}}], "periods": [{"key": "2016-2019", "label": "2016–2019", "short": "16–19", "years": [2016, 2017, 2018, 2019], "total": 203, "any": {"median": 187.23, "n": 203}, "same": {"median": 2081.31, "n": 139}, "diff": {"median": 208.76, "n": 203}}, {"key": "2020-2022", "label": "2020–2022", "short": "20–22", "years": [2020, 2021, 2022], "total": 139, "any": {"median": 143.5, "n": 139}, "same": {"median": 2466.42, "n": 126}, "diff": {"median": 145.36, "n": 139}}, {"key": "2023-2025", "label": "2023–2025", "short": "23–25", "years": [2023, 2024, 2025], "total": 489, "any": {"median": 63.31, "n": 489}, "same": {"median": 3181.7, "n": 331}, "diff": {"median": 65.15, "n": 489}}], "pre2016AnyRefs": 212}</script>
+<script>
+(() => {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("chart-data").textContent);
+  const YEARS = DATA.years;
+  const PERIODS = DATA.periods;
+  const SERIES = [
+    { key: "same", label: "Same brand", color: "#9e412a", dash: "", shape: "square", width: 2.7 },
+    { key: "diff", label: "Different brand", color: "#3a775d", dash: "6 3", shape: "triangle", width: 2.3 },
+    { key: "any",  label: "Any brand", color: "#173b35", dash: "", shape: "circle", width: 2.3 },
+  ];
+
+  const NS = "http://www.w3.org/2000/svg";
+  const fmtInt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const fmtM = v => (v == null ? "No eligible reference" : fmtInt.format(Math.round(v)) + " m");
+  const fmtNum = v => (v == null ? "—" : fmtInt.format(Math.round(v)));
+  const fmtMShort = v => (v == null ? "—" : fmtInt.format(Math.round(v)) + " m");
+
+  function elNS(tag, attrs = {}, text = null) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+    }
+    if (text !== null) node.textContent = text;
+    return node;
+  }
+
+  function makeMarker(shape, cx, cy, size, color, stroke = "#f7f6ef", strokeWidth = 1.4) {
+    if (shape === "square") {
+      const h = size;
+      return elNS("rect", {
+        x: (cx - h).toFixed(2), y: (cy - h).toFixed(2),
+        width: (h * 2).toFixed(2), height: (h * 2).toFixed(2),
+        fill: color, stroke, "stroke-width": strokeWidth, rx: 0.8
+      });
+    }
+    if (shape === "triangle") {
+      const r = size * 1.2;
+      const pts = `${cx.toFixed(2)},${(cy - r).toFixed(2)} ${(cx + r * 0.95).toFixed(2)},${(cy + r * 0.82).toFixed(2)} ${(cx - r * 0.95).toFixed(2)},${(cy + r * 0.82).toFixed(2)}`;
+      return elNS("polygon", {
+        points: pts, fill: color, stroke, "stroke-width": strokeWidth, "stroke-linejoin": "round"
+      });
+    }
+    return elNS("circle", {
+      cx: cx.toFixed(2), cy: cy.toFixed(2), r: size.toFixed(2),
+      fill: color, stroke, "stroke-width": strokeWidth
+    });
+  }
+
+  const state = {
+    mode: "all",
+    yearIdx: YEARS.length - 1,
+    progress: YEARS.length - 1,
+    hoverIdx: null,
+    selectedPeriod: null,
+    rafId: null,
+    stepStart: 0,
+    phase: "dwell",
+    fromIdx: 0,
+  };
+
+  const DRAW_MS = 420;
+  const DWELL_MS = 380;
+  const reducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const annualSvg = document.getElementById("annual-svg");
+  const periodSvg = document.getElementById("period-svg");
+  const yearStrip = document.getElementById("year-strip");
+  const periodStrip = document.getElementById("period-strip");
+  const annualBadge = document.getElementById("annual-badge");
+  const periodBadge = document.getElementById("period-badge");
+  const annualReadoutTitle = document.getElementById("annual-readout-title");
+  const annualReadoutSub = document.getElementById("annual-readout-sub");
+  const annualMetrics = document.getElementById("annual-metrics");
+  const periodReadoutTitle = document.getElementById("period-readout-title");
+  const periodReadoutSub = document.getElementById("period-readout-sub");
+  const periodMetrics = document.getElementById("period-metrics");
+  const btnPlay = document.getElementById("btn-play");
+  const btnPause = document.getElementById("btn-pause");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const btnReplay = document.getElementById("btn-replay");
+  const btnAll = document.getElementById("btn-all");
+  const detailsDrawer = document.getElementById("details-drawer");
+
+  // Identical SVG height & vertical plot bounds so both panels align pixel-for-pixel
+  const A_BOX = { w: 680, h: 264, l: 64, r: 24, t: 38, b: 14, yMax: 7000 };
+  const P_BOX = { w: 436, h: 264, l: 60, r: 22, t: 38, b: 14, yMax: 3500 };
+
+  const ax = idx => A_BOX.l + ((idx + 0.5) / YEARS.length) * (A_BOX.w - A_BOX.l - A_BOX.r);
+  const ay = val => A_BOX.t + (1 - val / A_BOX.yMax) * (A_BOX.h - A_BOX.t - A_BOX.b);
+
+  const px = idx => P_BOX.l + ((idx + 0.5) / PERIODS.length) * (P_BOX.w - P_BOX.l - P_BOX.r);
+  const py = val => P_BOX.t + (1 - val / P_BOX.yMax) * (P_BOX.h - P_BOX.t - P_BOX.b);
+
+  const yearButtons = YEARS.map((row, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "year-btn";
+    b.textContent = String(row.year);
+    b.dataset.idx = String(i);
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => selectYear(i));
+    b.addEventListener("mouseenter", () => setHover(i));
+    b.addEventListener("mouseleave", () => setHover(null));
+    yearStrip.appendChild(b);
+    return b;
+  });
+
+  const periodButtons = PERIODS.map(ph => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "period-btn";
+    b.textContent = ph.label;
+    b.dataset.key = ph.key;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => selectPeriod(ph.key));
+    periodStrip.appendChild(b);
+    return b;
+  });
+
+  // Compact 4-row horizontal table (fits all 10 years + 3 periods cleanly in ~115px height)
+  function populateTable() {
+    const thead = document.querySelector("#summary-table thead");
+    const tbody = document.querySelector("#summary-table tbody");
+    thead.innerHTML = "<tr><th>Median (m)</th>" +
+      YEARS.map((r, i) => `<th data-yidx="${i}">${r.year}</th>`).join("") +
+      PERIODS.map((p, j) => `<th class="${j === 0 ? "sep" : ""}" data-pkey="${p.key}">${p.short}</th>`).join("") +
+      "</tr>";
+    const rowsSpec = [
+      { label: "Openings (n)", fn: d => String(d.total) },
+      { label: "Same brand", fn: d => `${fmtNum(d.same.median)}` },
+      { label: "Different brand", fn: d => `${fmtNum(d.diff.median)}` },
+      { label: "Any brand", fn: d => `${fmtNum(d.any.median)}` },
+    ];
+    tbody.innerHTML = rowsSpec.map(rs =>
+      `<tr><td>${rs.label}</td>` +
+      YEARS.map((r, i) => `<td data-yidx="${i}">${rs.fn(r)}</td>`).join("") +
+      PERIODS.map((p, j) => `<td class="${j === 0 ? "sep" : ""}" data-pkey="${p.key}">${rs.fn(p)}</td>`).join("") +
+      "</tr>"
+    ).join("");
+  }
+  populateTable();
+
+  function activeYearIdx() {
+    if (state.mode === "playing") return state.yearIdx;
+    if (state.hoverIdx !== null) return state.hoverIdx;
+    if (state.mode === "paused" || state.mode === "selected") return state.yearIdx;
+    return null;
+  }
+
+  function activePeriodKey() {
+    const yIdx = activeYearIdx();
+    if (yIdx !== null) return YEARS[yIdx].phase;
+    return state.selectedPeriod;
+  }
+
+  function renderAnnualChart() {
+    annualSvg.innerHTML = "";
+    const yIdx = activeYearIdx();
+    const pKey = activePeriodKey();
+    const isProgressive = (state.mode === "playing" || state.mode === "paused");
+    const drawLimit = isProgressive ? state.progress : YEARS.length - 1;
+    const stepW = (A_BOX.w - A_BOX.l - A_BOX.r) / YEARS.length;
+
+    // Period background bands
+    const bandGroup = elNS("g", { "aria-hidden": "true" });
+    PERIODS.forEach(ph => {
+      const startI = YEARS.findIndex(r => r.year === ph.years[0]);
+      const endI = YEARS.findIndex(r => r.year === ph.years[ph.years.length - 1]);
+      const x1 = A_BOX.l + startI * stepW;
+      const x2 = A_BOX.l + (endI + 1) * stepW;
+      const isAct = pKey === ph.key;
+      bandGroup.appendChild(elNS("rect", {
+        x: x1.toFixed(1), y: A_BOX.t,
+        width: (x2 - x1).toFixed(1), height: A_BOX.h - A_BOX.t - A_BOX.b,
+        fill: isAct ? "#dce9e6" : "#eef1e7",
+        "fill-opacity": isAct ? 0.65 : (ph.key === "2020-2022" ? 0.52 : 0.0)
+      }));
+      if (isAct) {
+        bandGroup.appendChild(elNS("line", {
+          x1: x1.toFixed(1), y1: A_BOX.t, x2: x2.toFixed(1), y2: A_BOX.t,
+          stroke: "#9e412a", "stroke-width": 2.6
+        }));
+      }
+      bandGroup.appendChild(elNS("text", {
+        x: ((x1 + x2) / 2).toFixed(1), y: A_BOX.t - 11,
+        "text-anchor": "middle",
+        class: "period-band-label" + (isAct ? " active" : "")
+      }, ph.label));
+    });
+    annualSvg.appendChild(bandGroup);
+
+    // Y gridlines and tick labels
+    annualSvg.appendChild(elNS("text", { x: 4, y: A_BOX.t - 11, class: "unit-label" }, "Distance (m)"));
+    for (let v = 0; v <= 7000; v += 1000) {
+      const y = ay(v);
+      annualSvg.appendChild(elNS("line", {
+        x1: A_BOX.l, y1: y.toFixed(1), x2: A_BOX.w - A_BOX.r, y2: y.toFixed(1),
+        class: v === 0 ? "baseline" : "gridline"
+      }));
+      annualSvg.appendChild(elNS("text", {
+        x: A_BOX.l - 9, y: (y + 4.5).toFixed(1),
+        "text-anchor": "end", class: "axis-label"
+      }, fmtInt.format(v)));
+    }
+
+    // X tick marks along baseline
+    YEARS.forEach((r, i) => {
+      const isAct = yIdx === i;
+      const x = ax(i);
+      annualSvg.appendChild(elNS("line", {
+        x1: x.toFixed(1), y1: A_BOX.h - A_BOX.b, x2: x.toFixed(1), y2: A_BOX.h - A_BOX.b + 6,
+        stroke: isAct ? "#9e412a" : "#7c8c82", "stroke-width": isAct ? 2.2 : 1.1
+      }));
+    });
+
+    // Active vertical reference line
+    if (yIdx !== null) {
+      const vx = ax(yIdx);
+      annualSvg.appendChild(elNS("line", {
+        x1: vx.toFixed(1), y1: A_BOX.t, x2: vx.toFixed(1), y2: A_BOX.h - A_BOX.b,
+        stroke: "#9e412a", "stroke-width": 1.3, "stroke-dasharray": "4 3", "stroke-opacity": 0.72
+      }));
+    }
+
+    const drawOrder = [SERIES[2], SERIES[1], SERIES[0]];
+
+    if (isProgressive) {
+      drawOrder.forEach(s => {
+        let seg = [];
+        YEARS.forEach((r, i) => {
+          const val = r[s.key].median;
+          if (val == null) {
+            if (seg.length > 1) {
+              annualSvg.appendChild(elNS("path", {
+                d: "M" + seg.join("L"), fill: "none",
+                stroke: s.color, "stroke-width": 1.5, "stroke-dasharray": "3 4", "stroke-opacity": 0.16
+              }));
+            }
+            seg = [];
+          } else {
+            seg.push(`${ax(i).toFixed(1)},${ay(val).toFixed(1)}`);
+          }
+        });
+        if (seg.length > 1) {
+          annualSvg.appendChild(elNS("path", {
+            d: "M" + seg.join("L"), fill: "none",
+            stroke: s.color, "stroke-width": 1.5, "stroke-dasharray": "3 4", "stroke-opacity": 0.16
+          }));
+        }
+      });
+    }
+
+    const floorIdx = Math.floor(drawLimit);
+    const frac = drawLimit - floorIdx;
+
+    drawOrder.forEach(s => {
+      let seg = [];
+      const flush = () => {
+        if (seg.length > 1) {
+          annualSvg.appendChild(elNS("path", {
+            d: "M" + seg.join("L"),
+            fill: "none",
+            stroke: s.color,
+            "stroke-width": s.width,
+            "stroke-dasharray": s.dash || null,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }));
+        }
+        seg = [];
+      };
+
+      for (let i = 0; i <= floorIdx && i < YEARS.length; i++) {
+        const v = YEARS[i][s.key].median;
+        if (v == null) { flush(); continue; }
+        seg.push(`${ax(i).toFixed(1)},${ay(v).toFixed(1)}`);
+      }
+      let leadPt = null;
+      if (isProgressive && frac > 0.001 && floorIdx + 1 < YEARS.length) {
+        const v0 = YEARS[floorIdx][s.key].median;
+        const v1 = YEARS[floorIdx + 1][s.key].median;
+        if (v0 != null && v1 != null) {
+          const lx = ax(floorIdx) + (ax(floorIdx + 1) - ax(floorIdx)) * frac;
+          const ly = ay(v0) + (ay(v1) - ay(v0)) * frac;
+          seg.push(`${lx.toFixed(1)},${ly.toFixed(1)}`);
+          leadPt = [lx, ly];
+        }
+      }
+      flush();
+
+      for (let i = 0; i <= floorIdx && i < YEARS.length; i++) {
+        const v = YEARS[i][s.key].median;
+        if (v == null) continue;
+        const isCurrent = (yIdx === i);
+        const cx = ax(i), cy = ay(v);
+        if (isCurrent) {
+          annualSvg.appendChild(elNS("circle", {
+            cx: cx.toFixed(1), cy: cy.toFixed(1), r: 8.5,
+            fill: s.color, "fill-opacity": 0.16, stroke: s.color, "stroke-width": 1.3
+          }));
+        }
+        annualSvg.appendChild(makeMarker(s.shape, cx, cy, isCurrent ? 5.2 : 3.8, s.color));
+      }
+
+      if (leadPt) {
+        annualSvg.appendChild(elNS("circle", {
+          cx: leadPt[0].toFixed(1), cy: leadPt[1].toFixed(1), r: 7,
+          fill: s.color, "fill-opacity": 0.18
+        }));
+        annualSvg.appendChild(makeMarker(s.shape, leadPt[0], leadPt[1], 4.6, s.color));
+      }
+    });
+
+    // Direct non-hover value labels
+    if (yIdx !== null) {
+      const r = YEARS[yIdx];
+      const vSame = r.same.median;
+      if (vSame != null) {
+        const lx = ax(yIdx);
+        const ly = Math.max(A_BOX.t + 18, ay(vSame) - 13);
+        const anchor = yIdx === 0 ? "start" : (yIdx === YEARS.length - 1 ? "end" : "middle");
+        annualSvg.appendChild(elNS("text", {
+          x: lx.toFixed(1), y: ly.toFixed(1),
+          "text-anchor": anchor, fill: "#9e412a", class: "direct-val"
+        }, fmtMShort(vSame)));
+      }
+    } else {
+      const landmarks = [
+        { idx: 0, dy: -12, anchor: "middle" },
+        { idx: 3, dy: -12, anchor: "middle" },
+        { idx: 9, dy: -12, anchor: "middle" },
+      ];
+      landmarks.forEach(lm => {
+        const val = YEARS[lm.idx].same.median;
+        if (val != null) {
+          annualSvg.appendChild(elNS("text", {
+            x: ax(lm.idx).toFixed(1),
+            y: (ay(val) + lm.dy).toFixed(1),
+            "text-anchor": lm.anchor,
+            fill: "#9e412a",
+            class: "direct-val"
+          }, fmtMShort(val)));
+        }
+      });
+    }
+
+    // Column hit targets
+    const hitGroup = elNS("g");
+    YEARS.forEach((r, i) => {
+      const rect = elNS("rect", {
+        x: (A_BOX.l + i * stepW).toFixed(1), y: A_BOX.t,
+        width: stepW.toFixed(1), height: A_BOX.h - A_BOX.t - A_BOX.b,
+        class: "hit-col"
+      });
+      rect.addEventListener("mouseenter", () => setHover(i));
+      rect.addEventListener("mouseleave", () => setHover(null));
+      rect.addEventListener("click", () => selectYear(i));
+      hitGroup.appendChild(rect);
+    });
+    annualSvg.appendChild(hitGroup);
+  }
+
+  function renderPeriodChart() {
+    periodSvg.innerHTML = "";
+    const pKey = activePeriodKey();
+    const colW = (P_BOX.w - P_BOX.l - P_BOX.r) / PERIODS.length;
+
+    // Highlight column for active period
+    PERIODS.forEach((ph, i) => {
+      const x1 = P_BOX.l + i * colW + 4;
+      const w = colW - 8;
+      if (pKey === ph.key) {
+        periodSvg.appendChild(elNS("rect", {
+          x: x1.toFixed(1), y: P_BOX.t,
+          width: w.toFixed(1), height: P_BOX.h - P_BOX.t - P_BOX.b,
+          fill: "#dce9e6", "fill-opacity": 0.72, rx: 3
+        }));
+        periodSvg.appendChild(elNS("line", {
+          x1: x1.toFixed(1), y1: P_BOX.t,
+          x2: (x1 + w).toFixed(1), y2: P_BOX.t,
+          stroke: "#9e412a", "stroke-width": 2.8
+        }));
+      }
+    });
+
+    // Y gridlines and labels
+    periodSvg.appendChild(elNS("text", { x: 4, y: P_BOX.t - 11, class: "unit-label" }, "Distance (m)"));
+    for (let v = 0; v <= 3500; v += 500) {
+      const y = py(v);
+      periodSvg.appendChild(elNS("line", {
+        x1: P_BOX.l, y1: y.toFixed(1), x2: P_BOX.w - P_BOX.r, y2: y.toFixed(1),
+        class: v === 0 ? "baseline" : "gridline"
+      }));
+      periodSvg.appendChild(elNS("text", {
+        x: P_BOX.l - 8, y: (y + 4.5).toFixed(1),
+        "text-anchor": "end", class: "axis-label"
+      }, fmtInt.format(v)));
+    }
+
+    // X tick marks
+    PERIODS.forEach((ph, i) => {
+      const isAct = pKey === ph.key;
+      const x = px(i);
+      periodSvg.appendChild(elNS("line", {
+        x1: x.toFixed(1), y1: P_BOX.h - P_BOX.b, x2: x.toFixed(1), y2: P_BOX.h - P_BOX.b + 6,
+        stroke: isAct ? "#9e412a" : "#7c8c82", "stroke-width": isAct ? 2.2 : 1.1
+      }));
+    });
+
+    // Series lines & markers
+    const drawOrder = [SERIES[2], SERIES[1], SERIES[0]];
+    drawOrder.forEach(s => {
+      const pts = PERIODS.map((ph, i) => `${px(i).toFixed(1)},${py(ph[s.key].median).toFixed(1)}`);
+      periodSvg.appendChild(elNS("path", {
+        d: "M" + pts.join("L"),
+        fill: "none",
+        stroke: s.color,
+        "stroke-width": s.width,
+        "stroke-dasharray": s.dash || null,
+        "stroke-opacity": pKey ? 0.55 : 1,
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      }));
+
+      PERIODS.forEach((ph, i) => {
+        const val = ph[s.key].median;
+        const cx = px(i), cy = py(val);
+        const isAct = pKey === ph.key;
+        const dim = pKey && !isAct;
+        const g = elNS("g", { opacity: dim ? 0.32 : 1 });
+        if (isAct) {
+          g.appendChild(elNS("circle", {
+            cx: cx.toFixed(1), cy: cy.toFixed(1), r: 9,
+            fill: s.color, "fill-opacity": 0.16, stroke: s.color, "stroke-width": 1.4
+          }));
+        }
+        g.appendChild(makeMarker(s.shape, cx, cy, isAct ? 5.6 : 4.2, s.color));
+        periodSvg.appendChild(g);
+      });
+    });
+
+    // Direct readable values (with safe clearance from top highlight rule)
+    PERIODS.forEach((ph, i) => {
+      const isAct = pKey === ph.key;
+      const showAllEndpoints = (!pKey && (i === 0 || i === 2));
+      if (isAct || showAllEndpoints) {
+        const cx = px(i);
+        const sameY = Math.max(P_BOX.t + 16, py(ph.same.median) - 13);
+        periodSvg.appendChild(elNS("text", {
+          x: cx.toFixed(1), y: sameY.toFixed(1),
+          "text-anchor": "middle", fill: "#9e412a", class: "direct-val"
+        }, fmtMShort(ph.same.median)));
+        const diffY = py(ph.diff.median) - 12;
+        periodSvg.appendChild(elNS("text", {
+          x: cx.toFixed(1), y: diffY.toFixed(1),
+          "text-anchor": "middle", fill: "#3a775d", class: "direct-val"
+        }, fmtMShort(ph.diff.median)));
+      }
+    });
+
+    // Clickable columns
+    const hitGroup = elNS("g");
+    PERIODS.forEach((ph, i) => {
+      const rect = elNS("rect", {
+        x: (P_BOX.l + i * colW).toFixed(1), y: P_BOX.t,
+        width: colW.toFixed(1), height: P_BOX.h - P_BOX.t - P_BOX.b,
+        class: "hit-col"
+      });
+      rect.addEventListener("click", () => selectPeriod(ph.key));
+      hitGroup.appendChild(rect);
+    });
+    periodSvg.appendChild(hitGroup);
+  }
+
+  function renderReadoutsAndControls() {
+    const yIdx = activeYearIdx();
+    const pKey = activePeriodKey();
+
+    btnPlay.disabled = (state.mode === "playing");
+    btnPause.disabled = (state.mode !== "playing");
+    btnAll.setAttribute("aria-pressed", String(state.mode === "all" && state.selectedPeriod === null));
+    btnPlay.textContent = (state.mode === "paused" && state.yearIdx < YEARS.length - 1) ? "Resume" : "Play years";
+
+    yearButtons.forEach((b, i) => {
+      const row = YEARS[i];
+      b.setAttribute("aria-pressed", String(yIdx === i));
+      b.classList.toggle("in-period", pKey !== null && row.phase === pKey && yIdx !== i);
+    });
+    periodButtons.forEach(b => {
+      b.setAttribute("aria-pressed", String(pKey === b.dataset.key));
+    });
+
+    document.querySelectorAll("#summary-table [data-yidx]").forEach(cell => {
+      cell.classList.toggle("hl", yIdx !== null && Number(cell.dataset.yidx) === yIdx);
+    });
+    document.querySelectorAll("#summary-table [data-pkey]").forEach(cell => {
+      cell.classList.toggle("hl", pKey !== null && cell.dataset.pkey === pKey);
+    });
+
+    // Annual readout
+    if (yIdx !== null) {
+      const r = YEARS[yIdx];
+      annualBadge.textContent = `${r.year} · ${r.total} openings`;
+      annualBadge.classList.add("active");
+      const modeTag = state.mode === "playing" ? "Playing" : (state.mode === "paused" ? "Paused" : "Selected year");
+      annualReadoutTitle.textContent = `${r.year} (${modeTag})`;
+      annualReadoutSub.textContent = `${r.total} openings · ${r.total - r.same.n} first-time brand entries`;
+      annualMetrics.classList.remove("compact");
+      annualMetrics.innerHTML = SERIES.map(s => {
+        const d = r[s.key];
+        return `<div class="metric">
+          <div class="metric-label"><i class="sym ${s.key}" aria-hidden="true"></i>${s.label}</div>
+          <div class="metric-val ${s.key}">${fmtM(d.median)}</div>
+          <div class="metric-n">n = ${d.n} eligible</div>
+        </div>`;
+      }).join("");
+    } else {
+      annualBadge.textContent = "2016–2025 · all years";
+      annualBadge.classList.remove("active");
+      annualReadoutTitle.textContent = "Full decade overview (2016–2025)";
+      annualReadoutSub.textContent = "831 openings across 10 years";
+      annualMetrics.classList.add("compact");
+      const first = YEARS[0], last = YEARS[YEARS.length - 1];
+      annualMetrics.innerHTML = SERIES.map(s => `
+        <div class="metric">
+          <div class="metric-label"><i class="sym ${s.key}" aria-hidden="true"></i>${s.label}</div>
+          <div class="metric-val ${s.key}">${fmtNum(first[s.key].median)} → ${fmtNum(last[s.key].median)} m</div>
+          <div class="metric-n">2016 to 2025 medians</div>
+        </div>
+      `).join("");
+    }
+
+    // Period readout
+    if (pKey !== null) {
+      const ph = PERIODS.find(p => p.key === pKey);
+      periodBadge.textContent = `${ph.label} · ${ph.total} openings`;
+      periodBadge.classList.add("active");
+      periodReadoutTitle.textContent = `${ph.label} period`;
+      periodReadoutSub.textContent = `${ph.total} recorded openings`;
+      periodMetrics.classList.remove("compact");
+      periodMetrics.innerHTML = SERIES.map(s => {
+        const d = ph[s.key];
+        return `<div class="metric">
+          <div class="metric-label"><i class="sym ${s.key}" aria-hidden="true"></i>${s.label}</div>
+          <div class="metric-val ${s.key}">${fmtM(d.median)}</div>
+          <div class="metric-n">n = ${d.n} eligible</div>
+        </div>`;
+      }).join("");
+    } else {
+      periodBadge.textContent = "All 3 periods";
+      periodBadge.classList.remove("active");
+      periodReadoutTitle.textContent = "First to last period shift";
+      periodReadoutSub.textContent = "203 → 139 → 489 openings";
+      periodMetrics.classList.add("compact");
+      const p0 = PERIODS[0], p2 = PERIODS[2];
+      periodMetrics.innerHTML = SERIES.map(s => `
+        <div class="metric">
+          <div class="metric-label"><i class="sym ${s.key}" aria-hidden="true"></i>${s.label}</div>
+          <div class="metric-val ${s.key}">${fmtNum(p0[s.key].median)} → ${fmtNum(p2[s.key].median)} m</div>
+          <div class="metric-n">2016–19 to 2023–25</div>
+        </div>
+      `).join("");
+    }
+  }
+
+  function render() {
+    renderAnnualChart();
+    renderPeriodChart();
+    renderReadoutsAndControls();
+  }
+
+  function stopTimer() {
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+  }
+
+  function startPlayback(fromStart) {
+    stopTimer();
+    state.hoverIdx = null;
+    state.selectedPeriod = null;
+    if (fromStart || state.mode === "all" || state.yearIdx >= YEARS.length - 1) {
+      state.yearIdx = 0;
+      state.progress = 0;
+    } else {
+      state.progress = state.yearIdx;
+    }
+    state.mode = "playing";
+    state.phase = "dwell";
+    state.fromIdx = state.yearIdx;
+    state.stepStart = performance.now();
+    render();
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    if (state.mode !== "playing") return;
+    const elapsed = now - state.stepStart;
+
+    if (reducedMotion()) {
+      const stepMs = DRAW_MS + DWELL_MS;
+      if (elapsed >= stepMs) {
+        if (state.yearIdx >= YEARS.length - 1) {
+          state.mode = "paused";
+          state.progress = YEARS.length - 1;
+          stopTimer();
+          render();
+          return;
+        }
+        state.yearIdx += 1;
+        state.progress = state.yearIdx;
+        state.stepStart = now;
+        render();
+      }
+      state.rafId = requestAnimationFrame(tick);
+      return;
+    }
+
+    if (state.phase === "dwell") {
+      if (elapsed >= DWELL_MS) {
+        if (state.yearIdx >= YEARS.length - 1) {
+          state.mode = "paused";
+          state.progress = YEARS.length - 1;
+          stopTimer();
+          render();
+          return;
+        }
+        state.phase = "draw";
+        state.fromIdx = state.yearIdx;
+        state.stepStart = now;
+      }
+      state.rafId = requestAnimationFrame(tick);
+      return;
+    }
+
+    const t = Math.min(1, elapsed / DRAW_MS);
+    const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    state.progress = state.fromIdx + eased;
+    if (t >= 1) {
+      state.yearIdx = state.fromIdx + 1;
+      state.progress = state.yearIdx;
+      state.phase = "dwell";
+      state.stepStart = now;
+      render();
+    } else {
+      renderAnnualChart();
+    }
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function pausePlayback() {
+    if (state.mode !== "playing") return;
+    stopTimer();
+    state.yearIdx = Math.min(YEARS.length - 1, Math.round(state.progress));
+    state.progress = state.yearIdx;
+    state.mode = "paused";
+    render();
+  }
+
+  function selectYear(idx) {
+    stopTimer();
+    state.hoverIdx = null;
+    state.selectedPeriod = null;
+    state.yearIdx = Math.max(0, Math.min(YEARS.length - 1, idx));
+    state.progress = YEARS.length - 1;
+    state.mode = "selected";
+    render();
+  }
+
+  function selectPeriod(key) {
+    stopTimer();
+    state.hoverIdx = null;
+    state.selectedPeriod = (state.selectedPeriod === key && state.mode === "all") ? null : key;
+    state.mode = "all";
+    state.progress = YEARS.length - 1;
+    render();
+  }
+
+  function showAllYears() {
+    stopTimer();
+    state.hoverIdx = null;
+    state.selectedPeriod = null;
+    state.mode = "all";
+    state.yearIdx = YEARS.length - 1;
+    state.progress = YEARS.length - 1;
+    render();
+  }
+
+  function stepYear(delta) {
+    stopTimer();
+    state.hoverIdx = null;
+    state.selectedPeriod = null;
+    const base = (state.mode === "all") ? (delta > 0 ? -1 : YEARS.length) : state.yearIdx;
+    const next = Math.max(0, Math.min(YEARS.length - 1, base + delta));
+    state.yearIdx = next;
+    state.progress = YEARS.length - 1;
+    state.mode = "selected";
+    render();
+  }
+
+  function setHover(idx) {
+    if (state.mode === "playing") return;
+    if (state.hoverIdx === idx) return;
+    state.hoverIdx = idx;
+    render();
+  }
+
+  btnPlay.addEventListener("click", () => startPlayback(state.mode !== "paused"));
+  btnPause.addEventListener("click", pausePlayback);
+  btnPrev.addEventListener("click", () => stepYear(-1));
+  btnNext.addEventListener("click", () => stepYear(1));
+  btnReplay.addEventListener("click", () => startPlayback(true));
+  btnAll.addEventListener("click", showAllYears);
+
+  annualSvg.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); stepYear(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stepYear(1); }
+    else if (e.key === "Home") { e.preventDefault(); selectYear(0); }
+    else if (e.key === "End") { e.preventDefault(); selectYear(YEARS.length - 1); }
+    else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (state.mode === "playing") pausePlayback();
+      else startPlayback(state.mode !== "paused");
+    }
+  });
+  periodSvg.addEventListener("keydown", e => {
+    const keys = PERIODS.map(p => p.key);
+    const cur = keys.indexOf(activePeriodKey());
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      selectPeriod(keys[Math.max(0, (cur < 0 ? 1 : cur) - 1)]);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      selectPeriod(keys[Math.min(keys.length - 1, cur + 1)]);
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state.mode === "playing") pausePlayback();
+  });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      if (entries[0] && !entries[0].isIntersecting && state.mode === "playing") {
+        pausePlayback();
+      }
+    }, { threshold: 0.12 });
+    io.observe(document.getElementById("app"));
+  }
+
+  // Dynamic height sync with ArcGIS StoryMaps native iframe.resize listener (no zoom, preserves exact chart & text size)
+  const inStory = window.self !== window.top;
+  const wrap = document.getElementById("app");
+  if (inStory) document.documentElement.classList.add("in-story");
+  let lastPostedH = 0, fitQueued = 0;
+  function postHeight() {
+    fitQueued = 0;
+    if (!inStory) return;
+    const h = Math.ceil(wrap.getBoundingClientRect().height) + 4;
+    if (h > 100 && h !== lastPostedH) {
+      lastPostedH = h;
+      try {
+        window.parent.postMessage(JSON.stringify({
+          context: "iframe.resize",
+          src: window.location.href,
+          height: h
+        }), "*");
+      } catch {}
+    }
+  }
+  function scheduleFit() {
+    if (!fitQueued) fitQueued = requestAnimationFrame(postHeight);
+  }
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(scheduleFit).observe(wrap);
+  }
+  window.addEventListener("resize", scheduleFit);
+  detailsDrawer.addEventListener("toggle", () => {
+    scheduleFit();
+    setTimeout(postHeight, 60);
+  });
+  document.fonts && document.fonts.ready.then(scheduleFit);
+  window.addEventListener("load", scheduleFit);
+
+  render();
+  scheduleFit();
+})();
+</script>
+</body>
+</html>

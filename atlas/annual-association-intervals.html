@@ -1,0 +1,306 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--paper:#f7f6ef;--ink:#193d35;--rust:#a34129;--moss:#50685c;--rule:#d9d7c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 Avenir,"Avenir Next","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:600;line-height:1.18;margin:0}
+h1{font-size:clamp(1.4rem,3vw,1.95rem);max-width:34ch;padding-bottom:1.2rem;border-bottom:1px solid var(--rule)}
+h2{font-size:clamp(1.15rem,2.2vw,1.45rem);margin-bottom:.45rem;max-width:36ch}
+h3{font-size:1rem;margin-bottom:.3rem}
+p{margin:0 0 1rem}
+a{color:var(--rust)}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px;border-radius:2px}
+svg{display:block}
+.masthead{border-bottom:1px solid var(--rule)}
+.masthead-in{max-width:1040px;margin:0 auto;padding:1rem 1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 1.5rem}
+.brand{margin:0;font-family:Georgia,"Iowan Old Style",serif;font-size:1rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.jump{display:flex;flex-wrap:wrap;gap:.2rem;margin:0;padding:0;list-style:none}
+.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 .65rem;font-size:.82rem;letter-spacing:.03em;color:var(--moss);text-decoration:none;border-bottom:1px solid transparent}
+.jump a:hover{color:var(--rust);border-bottom-color:var(--rust)}
+main{max-width:1040px;margin:0 auto;padding:2rem 1.5rem 2.5rem}
+[id]{scroll-margin-top:1rem}
+section{padding-top:1.6rem}
+section+section{margin-top:2rem;padding-top:2rem;border-top:1px solid var(--rule)}
+.eyebrow{margin:0 0 .4rem;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--rust)}
+.intro{max-width:64ch;color:var(--moss);margin:0 0 1.2rem}
+.controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.8rem 1.1rem;margin:0 0 .2rem}
+.controls fieldset{margin:0;padding:.45rem .8rem .7rem;border:1px solid var(--rule);border-radius:2px;min-width:0}
+legend{padding:0 .3rem;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--moss)}
+label{display:block;margin-bottom:.25rem;font-size:.78rem;letter-spacing:.04em;color:var(--moss);overflow-wrap:anywhere}
+select,button{font:inherit;font-size:.9rem;min-height:44px;padding:.4rem .7rem;color:var(--ink);background:#fffdf6;border:1px solid #b9bdb0;border-radius:2px;max-width:100%}
+select:hover{border-color:var(--ink)}
+button{cursor:pointer;font-weight:600;letter-spacing:.02em;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:hover{background:var(--rust);border-color:var(--rust)}
+button:active{background:#7f301d;border-color:#7f301d;transform:translateY(1px)}
+.hint{margin:.55rem 0 1.4rem;max-width:62ch;font-size:.8rem;color:var(--moss)}
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,290px);gap:1.5rem 2rem;align-items:start;margin-top:1rem}
+.map-shell{min-width:0}
+#forecast-map{width:100%;height:auto;max-width:100%}
+.detail{min-width:0;font-size:.9rem;border-top:2px solid var(--ink);padding-top:.7rem}
+.detail p:last-child{margin-bottom:0}
+.legend{margin:.8rem 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.78rem;color:var(--moss)}
+.legend li{display:flex;align-items:center;gap:.4rem}
+.legend span,.legend i{flex:none}
+.stat{margin:0 0 1rem}
+.stat dt{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--moss)}
+.stat dd{margin:.1rem 0 0;font-family:Georgia,"Iowan Old Style",serif;font-size:1.25rem;line-height:1.25;font-variant-numeric:tabular-nums}
+figure{margin:0;min-width:0}
+picture{display:block}
+picture img,figure img{display:block;width:100%;height:auto}
+figcaption{margin-top:.6rem;max-width:62ch;font-size:.76rem;line-height:1.5;color:var(--moss)}
+.annual-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr);gap:1.6rem 2.2rem;align-items:start;margin-top:1rem}
+.annual-layout aside{min-width:0;font-size:.9rem}
+dl{margin:0 0 1rem}
+footer{max-width:1040px;margin:0 auto;padding:1.4rem 1.5rem 3rem;border-top:1px solid var(--rule);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--moss)}
+@media (max-width:740px){
+.masthead-in,main,footer{padding-left:1.1rem;padding-right:1.1rem}
+.map-layout,.annual-layout{grid-template-columns:1fr}
+.controls fieldset{width:100%}
+.controls select,.controls button{width:100%}
+.detail{border-top-width:1px}
+}
+</style><style>
+main>h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:400;font-size:clamp(2.5rem,6vw,4.0625rem);line-height:1.05;max-width:22ch;padding-bottom:.55rem;margin-bottom:.35rem}
+main>h1 em{font-style:italic;color:var(--rust)}
+.lead{max-width:62ch;color:var(--moss);margin:.55rem 0 1rem}
+#annual-plot{width:100%;height:auto;max-width:100%}
+@media(min-width:740px){.annual-layout{grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr)}}
+</style><style>
+#annual,
+#forecast {
+  box-sizing: border-box;
+  padding: 1.2rem clamp(1rem, 3vw, 2rem);
+}
+
+@media (max-width: 600px) {
+  #annual,
+  #forecast { padding: 1rem; }
+}
+
+#annual h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 5vw, 50px);
+  line-height: 1.1;
+  margin: 0 0 .75em;
+}
+
+#annual .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+
+#annual .controls button {
+  min-height: 44px;
+  padding: .6rem 1.15rem;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+#annual .controls button[aria-pressed="false"] {
+  background: #f7f6ef;
+  color: #193d35;
+  border: 1.5px solid #193d35;
+}
+
+#annual .controls button[aria-pressed="true"] {
+  background: #193d35;
+  color: #fff;
+  border: 1.5px solid #193d35;
+  box-shadow: inset 0 -3px 0 #0f2a24;
+}
+
+#annual .controls button:focus-visible {
+  outline: 3px solid #193d35;
+  outline-offset: 3px;
+}
+
+
+</style><style>
+#forecast{--ink:#1e2422;--paper:#fbf6ea;--line:#b9a888;--rust:#9c3411;--teal:#0c6b68;
+  font:16px/1.55 Georgia,"Iowan Old Style",serif;color:var(--ink);background:var(--paper);
+  padding:1.2rem clamp(1rem,3vw,2rem);box-sizing:border-box}
+#forecast *{box-sizing:border-box}
+#forecast .eyebrow{margin:0;font:600 .72rem/1.4 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5b6157}
+#forecast h2{margin:.15rem 0 .45rem;font-size:clamp(1.35rem,3.1vw,1.85rem);line-height:1.2}
+#forecast .intro{margin:.2rem 0 1rem;max-width:64ch;color:#33403c}
+#forecast .controls{display:flex;flex-wrap:wrap;gap:.8rem 1.5rem;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.8rem 0}
+#forecast .btn-row{display:flex;gap:.7rem;flex-wrap:wrap}
+#forecast .grp{display:flex;flex-direction:column;gap:.2rem}
+
+#forecast button{font:600 .84rem/1 system-ui,sans-serif;color:var(--ink);background:#fffdf8;border:1px solid #8d8270;border-radius:999px;padding:.55rem .85rem;cursor:pointer}
+#forecast button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#forecast button:focus-visible,#forecast select:focus-visible,#forecast svg:focus-visible{outline:3px solid #1a4f8a;outline-offset:2px}
+#forecast .hint{margin:.55rem 0 0;max-width:58ch;font:.76rem/1.45 system-ui,sans-serif;color:#4d5a56}
+#forecast .stats{display:flex;flex-wrap:wrap;gap:.45rem;margin:0}
+#forecast .stat{margin:0;padding:.4rem .6rem;border:1px solid #cfc3ab;border-radius:.35rem;background:#fffdf8;font:600 .74rem/1.35 system-ui,sans-serif;color:#3b443f}
+#forecast .stat b{font-size:1.05rem;color:var(--ink)}
+#forecast .stat i{font-style:normal}
+#forecast .stat span{display:block;font-weight:500;color:#5b6157}
+#forecast .stat.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+#forecast .map-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;margin-top:1rem;align-items:start}
+@media(max-width:740px){#forecast .map-layout{grid-template-columns:1fr}}
+#forecast .map-shell{position:relative;border:1px solid var(--line);border-radius:.3rem;overflow:hidden;background:#dbe7e6}
+#forecast svg{display:block;width:100%;height:auto}
+#forecast .zoomers{position:absolute;top:.45rem;right:.45rem;display:flex;gap:.3rem}
+#forecast .zoomers button{padding:.3rem .5rem;font-size:.76rem;background:rgba(255,253,248,.95)}
+#forecast .legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:.5rem 0 0;padding:0;list-style:none;font:.76rem/1.4 system-ui,sans-serif;color:#3b443f}
+#forecast .legend i{display:inline-block;width:.75rem;height:.75rem;border:1px solid #6d6a5d;margin-right:.35rem;vertical-align:-.05rem}
+#forecast .detail{border:1px solid var(--line);border-radius:.3rem;background:#fffdf8;padding:.85rem}
+#forecast label{display:block;font:600 .74rem/1.3 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5b6157;margin-bottom:.35rem}
+#forecast select{width:100%;padding:.5rem;font:inherit;border:1px solid #8d8270;border-radius:.3rem;background:#fff}
+#forecast dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;margin:.75rem 0 0;font:.84rem/1.45 system-ui,sans-serif}
+#forecast dt{color:#53605c}
+#forecast dd{margin:0;font-weight:600}
+#forecast .reading{margin:.85rem 0 0;padding-left:.7rem;border-left:3px solid var(--rust);font:.88rem/1.5 system-ui,sans-serif;color:#33403c;max-width:80ch}
+#forecast .water{fill:#dbe7e6}
+#forecast .land{fill:#f3ead6;stroke:#b9a888;stroke-width:.7}
+#forecast .road{fill:none;stroke:#c9b99b;stroke-width:.5;opacity:.85}
+#forecast .c{fill:#e9dfc9;stroke:#b3a488;stroke-width:.5;opacity:.55;pointer-events:none}
+#forecast .c.on{opacity:1;pointer-events:auto;cursor:pointer}
+#forecast .c.on.hit{fill:var(--rust);stroke:#5e1f08}
+#forecast .c.on.zero{fill:var(--teal);stroke:#053f3d}
+#forecast .c.cur{stroke:#111;stroke-width:1.8}
+#forecast .lab{font:600 9px system-ui,sans-serif;fill:#4a4b40;pointer-events:none;paint-order:stroke;stroke:#fbf6ea;stroke-width:2.4}
+</style><style>
+#forecast{--ink:#193d35;--paper:#f7f6ef;--line:#c6d0c2;--rust:#a34129;--teal:#50685c;background:#f7f6ef;color:#193d35}
+#forecast h2{font-family:Georgia,"Iowan Old Style",serif;font-size:clamp(30px,4vw,50px);line-height:1.1}
+#forecast .eyebrow,#forecast .hint,#forecast dt,#forecast .legend,#forecast .stat span{color:#50685c}
+#forecast button{border-color:#50685c;min-height:44px;padding:.6rem 1rem}
+#forecast .zoomers button{min-width:44px;padding:.35rem .5rem}
+#forecast .detail,#forecast .controls>div,#forecast .map-layout>div{min-width:0;max-width:100%}
+#forecast select{width:100%;min-width:0;max-width:100%;min-height:44px}
+#forecast .intro,#forecast .hint,#forecast .reading{max-width:62ch;overflow-wrap:anywhere}
+#forecast .lab{stroke:#f7f6ef}
+#forecast .ring{fill:none;stroke:#193d35;stroke-width:1.6;pointer-events:none}
+@media(max-width:740px){#forecast{padding:1rem}#forecast .detail{padding:.7rem}}
+</style><style>
+body{background:#f7f6ef;margin:0}
+section#annual{max-width:1200px;margin:auto;padding:8px 2.5vw}
+section#annual h2{font-size:clamp(28px,3vw,42px)}
+section#annual p{margin:.35em 0}
+section#annual figure{margin:0}
+#annual-plot{width:100%;height:210px}
+@media(max-width:700px){#annual-plot{height:auto}}
+</style><title>Annual opening associations at two grid sizes · Hong Kong Food Atlas</title><style data-annual-css>
+#annual h2{margin:0 0 .16rem!important;font:600 clamp(30px,2.4vw,38px)/1.15 Georgia,"Times New Roman",serif}
+section#annual .intro{max-width:100%!important}
+.annual-layout{margin-top:.35rem}
+.annual-layout figure{margin:0}
+.annual-layout figcaption{margin:.2rem 0 0;padding:0}
+#annual-plot{height:185px}
+#annual-plot text{font-size:11px}
+.annual-note{font-size:13px}
+#cmpBtns[hidden],#filters[hidden]{display:none!important}
+@media(min-width:800px) and (max-height:900px){.annual-layout{gap:.5rem}.annual-layout figcaption{font-size:12px}}
+</style></head><body><script id="atlas-data" type="application/json">{"annual": [{"key": "same", "label": "Same cell", "values": [[1.129, 1.083, 1.177], [1.174, 1.099, 1.254]]}, {"key": "edge", "label": "Shared-edge neighbours", "values": [[1.109, 1.048, 1.174], [1.066, 0.992, 1.145]]}, {"key": "network", "label": "Network neighbours", "values": [[1.038, 0.874, 1.232], [0.846, 0.66, 1.084]]}]}</script><section id="annual" aria-labelledby="annual-title">
+  <p class="eyebrow">Annual associations · 2017–2025</p>
+  <h2 id="annual-title">Compare two grid sizes</h2>
+  <p class="intro">For each scale, the estimate compares next-year expected openings for a one-standard-deviation higher logged prior-year exposure. Outcome years 2017–2025; 1,671 cells at 500 m and 459 cells at 1 km.</p>
+  <div class="controls" role="group" aria-label="Neighbour definition">
+    <button type="button" data-def="same" aria-pressed="false">Same cell</button>
+    <button type="button" data-def="edge" aria-pressed="true">Shared-edge neighbours</button>
+    <button type="button" data-def="network" aria-pressed="false">Network neighbours</button>
+  </div>
+  <p class="hint">Select a definition to update the chart and interpretation.</p>
+  <div class="annual-layout">
+    <figure>
+      <svg id="annual-plot" viewBox="0 0 320 188" width="100%" height="188" role="img" aria-label="Forest plot of ratios for 500 m and 1 km scales.">
+        <g font-family="system-ui, sans-serif" font-size="12" fill="#111">
+          <circle cx="44" cy="10" r="5" fill="#1a6656"/>
+          <text x="54" y="14">500 m</text>
+          <rect x="104" y="5" width="10" height="10" fill="#a34129"/>
+          <text x="118" y="14">1 km</text>
+          <text x="190.6" y="34" text-anchor="middle">1 = equal expected counts</text>
+          <line x1="42" y1="140" x2="302" y2="140" stroke="#555"/>
+          <line x1="190.6" y1="44" x2="190.6" y2="136" stroke="#777" stroke-dasharray="3 3"/>
+          <g stroke="#555">
+            <line x1="42" y1="140" x2="42" y2="145"/>
+            <line x1="116.3" y1="140" x2="116.3" y2="145"/>
+            <line x1="190.6" y1="140" x2="190.6" y2="145"/>
+            <line x1="264.9" y1="140" x2="264.9" y2="145"/>
+            <line x1="302" y1="140" x2="302" y2="145"/>
+          </g>
+          <text x="42" y="159" text-anchor="start">0.6</text>
+          <text x="116.3" y="159" text-anchor="middle">0.8</text>
+          <text x="190.6" y="159" text-anchor="middle">1</text>
+          <text x="264.9" y="159" text-anchor="middle">1.2</text>
+          <text x="302" y="159" text-anchor="end">1.3</text>
+          <text x="172" y="178" text-anchor="middle">ratio</text>
+          <g id="annual-rows"></g>
+        </g>
+      </svg>
+      <figcaption class="stat" id="annual-stat" aria-live="polite"></figcaption>
+    </figure>
+    <p class="detail" id="annual-detail" aria-live="polite"></p>
+  </div>
+<p class="annual-note">95% intervals use 3 km spatial blocks.</p></section><script>
+(() => {
+  const init = () => {
+    const atlas = document.getElementById('atlas-data');
+    if (!atlas) return;
+    const data = JSON.parse(atlas.textContent).annual;
+    const byKey = Object.fromEntries(data.map(d => [d.key, d]));
+    const rows = document.getElementById('annual-rows');
+    const stat = document.getElementById('annual-stat');
+    const detail = document.getElementById('annual-detail');
+    const plot = document.getElementById('annual-plot');
+    const buttons = [...document.querySelectorAll('#annual [data-def]')];
+    const scales = ['500 m', '1 km'];
+    const colours = ['#1a6656', '#a34129'];
+    const x = v => 42 + (v - 0.6) * (260 / 0.7);
+    const fmt = v => Number(v).toFixed(3);
+    const copy = {
+      same: {
+        def: 'Same-cell exposure counts openings in the same 500 m or 1 km cell in the previous year.',
+        result: 'Both 95% intervals are above 1: at both scales, higher previous-year exposure is associated with a higher expected opening count.'
+      },
+      edge: {
+        def: 'Shared-edge exposure is an analytic exposure: the mean prior-year opening count among cells sharing a land edge with the chosen cell.',
+        result: 'At 500 m the 95% interval is above 1, but at 1 km it crosses 1. The 500 m association is clearer; the 1 km result is compatible with no association.'
+      },
+      network: {
+        def: 'Network-neighbour exposure is an analytic exposure that averages earlier openings over network-linked cells using the model’s travel-time weights.',
+        result: 'Both 95% intervals include 1, so the results are compatible with no association at either scale.'
+      }
+    };
+    let current = 'edge';
+
+    function draw() {
+      const d = byKey[current];
+      const vals = d.values;
+      rows.innerHTML = vals.map((v, i) => {
+        const y = i ? 110 : 72;
+        const [est, low, high] = v.map(Number);
+        const line = `<line x1="${x(low)}" y1="${y}" x2="${x(high)}" y2="${y}" stroke="${colours[i]}" stroke-width="3" stroke-linecap="round"/>`;
+        const marker = i
+          ? `<rect x="${x(est) - 5}" y="${y - 5}" width="10" height="10" fill="${colours[i]}"/>`
+          : `<circle cx="${x(est)}" cy="${y}" r="5" fill="${colours[i]}"/>`;
+        return `<g>${line}${marker}<text x="2" y="${y + 4}">${scales[i]}</text><text x="42" y="${y + 18}" fill="#333">${fmt(est)} (${fmt(low)}–${fmt(high)})</text></g>`;
+      }).join('');
+
+      stat.innerHTML = vals.map((v, i) =>
+        `${scales[i]}: ${fmt(v[0])} (95% interval ${fmt(v[1])}–${fmt(v[2])})`
+      ).join(' · ');
+
+      const t = copy[current];
+      detail.textContent = `${t.def} ${t.result} These estimates are associations, not causal effects.`;
+      plot.setAttribute('aria-label', `${d.label} definition. Forest plot on a ratio axis from 0.6 to 1.3, with 1 marked as equal expected counts. ${stat.textContent}. ${t.result}`);
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.def === current)));
+    }
+
+    buttons.forEach(b => b.addEventListener('click', () => {
+      current = b.dataset.def;
+      draw();
+    }));
+    draw();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
+</script></body></html>

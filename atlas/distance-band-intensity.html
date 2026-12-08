@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6ef">
+<title>Opening intensity by distance band across three periods · Hong Kong Food Atlas</title>
+<style>
+:root{
+  --paper:#f7f6ef;
+  --surface:#fdfcf6;
+  --ink:#173b35;
+  --muted:#546b62;
+  --brick:#9e412a;
+  --sage:#3a775d;
+  --teal:#226658;
+  --slate:#496b78;
+  --ochre:#a86b32;
+  --line:#cbd2c4;
+  --sea:#dce9e6;
+  --land:#eceadd;
+  --serif:"Iowan Old Style","Baskerville",Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI","PingFang HK",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font:14px/1.48 var(--sans);-webkit-font-smoothing:antialiased}
+html.in-story,html.in-story body{overflow:hidden}
+button,select,summary,input{font:inherit;color:inherit}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,svg:focus-visible,[tabindex="0"]:focus-visible{
+  outline:3px solid #bd5e2b;outline-offset:2px;border-radius:3px;
+}
+button:disabled{opacity:.42;cursor:default}
+h1,h2,h3,p{margin:0}
+
+.wrap{
+  width:min(1180px,100%);
+  margin-inline:auto;
+  padding:12px clamp(16px,2.8vw,36px) 14px;
+}
+.hero{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px 24px;
+  padding-bottom:10px;
+  border-bottom:2px solid var(--ink);
+}
+.kicker{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:3px;
+}
+.kicker i{display:inline-block;width:22px;height:1px;background:var(--brick)}
+.hero h1{
+  font:normal clamp(25px,2.8vw,35px)/1.08 var(--serif);
+  letter-spacing:-.025em;
+  color:var(--ink);
+}
+.hero h1 em{font-style:italic;color:var(--brick)}
+.hero-stats{display:flex;gap:22px;flex:none;padding-bottom:2px}
+.hero-stats div{display:flex;flex-direction:column;align-items:flex-start;white-space:nowrap}
+.hero-stats b{font:normal 23px/1.06 var(--serif);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.hero-stats span{font-size:11.5px;color:var(--muted)}
+
+.actioncue{
+  margin:9px 0 11px;
+  padding:3px 0 3px 12px;
+  border-inline-start:3px solid var(--brick);
+  color:var(--ink);
+  font-size:14.5px;
+  line-height:1.45;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 12px;
+}
+.actioncue strong{font-weight:650}
+.actioncue span{font-size:13.5px;color:var(--muted)}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 16px;
+  margin-bottom:11px;
+}
+.controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pill{
+  border:1px solid #9eae9f;
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--ink);
+  padding:6px 13px;
+  font-size:13.5px;
+  font-weight:600;
+  line-height:1.2;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+.pill:hover:not(:disabled){border-color:var(--ink);background:#eaefe4}
+.pill.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill.primary:hover:not(:disabled){background:#235048;border-color:#235048}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill.accent[aria-pressed="true"]{background:var(--brick);color:#fffdf8;border-color:var(--brick)}
+
+.select-ctl{
+  border:1px solid #9eae9f;
+  border-radius:5px;
+  background:var(--surface);
+  color:var(--ink);
+  padding:6px 10px;
+  font-size:13.5px;
+  font-weight:600;
+  min-height:34px;
+}
+.select-ctl:hover{border-color:var(--ink)}
+
+.panel{min-width:0;border-top:1px solid var(--ink);padding-top:8px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.panel h2{font:normal 20px/1.16 var(--serif);letter-spacing:-.015em;color:var(--ink)}
+.panel-sub{font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.35}
+.status-badge{
+  font-variant-numeric:lining-nums tabular-nums;
+  font-size:13.5px;
+  font-weight:650;
+  color:var(--muted);
+  white-space:nowrap;
+  padding:2px 9px;
+  border-radius:999px;
+}
+.status-badge.active{color:var(--brick);background:#f2e5df}
+
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 16px;
+  font-size:14px;
+  color:var(--ink);
+}
+.legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.swatch{display:inline-block;width:13px;height:13px;border:1px solid #758479;border-radius:2px;flex:none}
+.swatch-hatch{background:repeating-linear-gradient(135deg,#e4e1d4 0 3px,#8d8b80 3px 4px)}
+
+.mapbox{
+  position:relative;
+  background:var(--sea);
+  border:1px solid #b5c3b6;
+  border-radius:4px;
+  overflow:hidden;
+  line-height:0;
+}
+.mapbox svg{display:block;width:100%;height:auto;user-select:none}
+.map-land{fill:var(--land);stroke:#99afa1;stroke-width:.75;fill-rule:evenodd;pointer-events:none}
+.map-road{fill:none;stroke:#999077;stroke-width:.4;opacity:.26;pointer-events:none}
+.map-place{
+  font-family:var(--sans);
+  font-size:9.5px;
+  font-weight:650;
+  fill:#2e4a43;
+  paint-order:stroke;
+  stroke:var(--paper);
+  stroke-width:2.5;
+  stroke-linejoin:round;
+  pointer-events:none;
+  text-anchor:middle;
+}
+.map-north{
+  position:absolute;top:7px;right:9px;
+  font:700 11px/1.2 var(--sans);
+  color:#314e42;background:rgba(247,246,239,.86);
+  padding:2px 5px;border-radius:3px;pointer-events:none;
+}
+.map-scale{
+  position:absolute;bottom:8px;left:10px;
+  font:600 11px/1.2 var(--sans);
+  color:#314e42;background:rgba(247,246,239,.88);
+  padding:3px 6px;border-radius:3px;pointer-events:none;
+}
+.map-scale i{display:block;height:4px;border:1.2px solid #314e42;border-top:0;margin-top:2px}
+
+.readout-card{
+  margin-top:10px;
+  padding:9px 13px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:5px;
+}
+.readout-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #e1e5db;
+}
+.readout-title{font-size:14px;font-weight:700;color:var(--ink)}
+.readout-sub{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.axis-label{font-family:var(--sans);font-size:14px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.unit-label{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--muted)}
+.gridline{stroke:var(--line);stroke-width:1;stroke-opacity:.72}
+.baseline{stroke:var(--ink);stroke-width:1.25}
+.direct-val{
+  font-family:var(--sans);font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  paint-order:stroke;stroke:var(--paper);stroke-width:4;stroke-linejoin:round;pointer-events:none;
+}
+
+.foot{margin-top:11px;padding-top:8px;border-top:1px solid var(--line)}
+.source-line{font-size:12.5px;color:var(--muted);line-height:1.45}
+.methods-drawer{margin-top:6px}
+.methods-drawer summary{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13.5px;font-weight:650;color:var(--ink);padding:2px 0;list-style:none;
+}
+.methods-drawer summary::-webkit-details-marker{display:none}
+.methods-drawer summary::before{content:"▸";font-size:12px;color:var(--brick);transition:transform .15s ease}
+.methods-drawer[open] summary::before{transform:rotate(90deg)}
+.methods-drawer summary:hover{color:var(--brick)}
+.drawer-body{
+  margin-top:8px;padding:10px 13px;
+  background:var(--surface);border:1px solid var(--line);border-radius:5px;
+  font-size:13px;color:var(--muted);
+}
+.drawer-body p{margin-bottom:7px;line-height:1.48;max-width:105ch}
+.drawer-body p:last-child{margin-bottom:0}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:6px}
+.data-table th,.data-table td{padding:4px 6px;border-bottom:1px solid #e1e5db;text-align:right;white-space:nowrap}
+.data-table th:first-child,.data-table td:first-child{text-align:left;font-weight:650}
+.data-table thead th{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
+.data-table tr.hl,.data-table .hl{background:#e5ede2;font-weight:700}
+
+@media (prefers-reduced-motion:reduce){
+  .pill,.status-badge,.methods-drawer summary::before{transition:none}
+}
+
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:12px 16px 10px}
+.chart-svg{display:block;width:100%;height:auto;overflow:visible;user-select:none}
+.bar-hit{cursor:pointer}
+.bar-grp{transition:fill .2s ease,opacity .2s ease}
+.read-grid{display:grid;grid-template-columns:1.25fr repeat(3,minmax(0,1fr));gap:10px;align-items:center}
+.rg-box{padding:7px 10px;background:var(--paper);border:1px solid var(--line);border-radius:4px;font-variant-numeric:tabular-nums}
+.rg-box .rl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.rg-box .rv{font:normal 20px/1.15 var(--serif);color:var(--ink);margin-top:1px}
+.rg-box .rv.accent{color:var(--brick)}
+.rg-box .rs{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.bar-grp{transition:none}}
+@media (max-width:900px){.read-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<main class="wrap" id="app">
+  <header class="hero">
+    <div>
+      <p class="kicker">Core-to-periphery gradient <i aria-hidden="true"></i> Hong Kong, 2016–2025</p>
+      <h1>Opening intensity by <em>distance from the early centre</em></h1>
+    </div>
+    <div class="hero-stats" aria-label="Core gradient summary">
+      <div><b>1.876</b><span>&lt;2 km (2023–25)</span></div>
+      <div><b>4.4×</b><span>core surge vs 16–19</span></div>
+      <div><b>0.013</b><span>≥20 km (2023–25)</span></div>
+    </div>
+  </header>
+
+  <p class="actioncue">
+    <strong>Choose a period to highlight its opening intensity in every distance band.</strong>
+    <span>All three periods are shown together on a shared vertical scale; selecting or playing a period highlights its entire group of five bands simultaneously.</span>
+  </p>
+
+  <div class="toolbar">
+    <div class="controls-row">
+      <button type="button" class="pill primary" id="btn-play">Play periods</button>
+      <button type="button" class="pill" id="btn-prev">Previous</button>
+      <button type="button" class="pill" id="btn-next">Next</button>
+      <button type="button" class="pill accent" id="btn-all" aria-pressed="true">All periods</button>
+    </div>
+    <div class="controls-row" id="period-btns" role="group" aria-label="Highlight period">
+      <button type="button" class="pill accent" data-p="p1" aria-pressed="false">2016–2019</button>
+      <button type="button" class="pill accent" data-p="p2" aria-pressed="false">2020–2022</button>
+      <button type="button" class="pill accent" data-p="p3" aria-pressed="false">2023–2025</button>
+    </div>
+  </div>
+
+  <section class="chart-card" aria-label="Grouped bar chart of annual opening intensity across five distance bands">
+    <div class="panel-head" style="margin-bottom:5px">
+      <h2>Annual openings per land km² by distance band</h2>
+      <div class="legend" aria-label="Period colours">
+        <span class="legend-item"><i class="swatch" style="background:#739b89"></i>2016–2019</span>
+        <span class="legend-item"><i class="swatch" style="background:#4b7485"></i>2020–2022</span>
+        <span class="legend-item"><i class="swatch" style="background:#1d574c"></i>2023–2025</span>
+        <span class="legend-item"><i class="swatch" style="background:#9e412a"></i>Highlighted period</span>
+      </div>
+    </div>
+    <svg id="svg-rings" class="chart-svg" viewBox="0 0 980 340" tabindex="0" role="group"
+         aria-label="Grouped bar chart comparing annual opening density per land km² across five distance bands from <2 km to ≥20 km for 2016–2019, 2020–2022, and 2023–2025."></svg>
+  </section>
+
+  <div class="readout-card" aria-live="polite">
+    <div class="read-grid" id="read-grid"></div>
+  </div>
+
+  <footer class="foot">
+    <p class="source-line">
+      Hong Kong, 2016–2025 (831 openings grouped into five concentric bands around the 2016–2019 mean centre; 1,111.5 km² total land area). Annual opening intensity = openings ÷ band land area (km²) ÷ period years (4, 3, and 3 years).
+    </p>
+    <details class="methods-drawer" id="details-drawer">
+      <summary>View distance-band intensity &amp; land-area table</summary>
+      <div class="drawer-body">
+        <p>Normalising by actual land area and period length shows that the 2023–2025 surge intensified most sharply inside 2 km of the early centre (0.429 → 0.350 → 1.876 openings/km²/yr), while outer bands beyond 20 km remained near zero (0.006 → 0.005 → 0.013).</p>
+        <table class="data-table" id="ring-table" aria-label="Annual opening intensity by distance band and period">
+          <thead><tr><th>Distance band</th><th>Land area (km²)</th><th>2016–2019 (openings)</th><th>2020–2022 (openings)</th><th>2023–2025 (openings)</th></tr></thead>
+          <tbody><tr data-b='0'><td><2 km</td><td>10.48</td><td>0.429 (18)</td><td>0.350 (11)</td><td>1.876 (59)</td></tr><tr data-b='1'><td>2–<5 km</td><td>44.51</td><td>0.309 (55)</td><td>0.307 (41)</td><td>1.019 (136)</td></tr><tr data-b='2'><td>5–<10 km</td><td>166.50</td><td>0.135 (90)</td><td>0.108 (54)</td><td>0.384 (192)</td></tr><tr data-b='3'><td>10–<20 km</td><td>493.29</td><td>0.015 (30)</td><td>0.018 (27)</td><td>0.058 (86)</td></tr><tr data-b='4'><td>≥20 km</td><td>396.69</td><td>0.006 (10)</td><td>0.005 (6)</td><td>0.013 (16)</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+  </footer>
+</main>
+<script id="fig-data" type="application/json">{"bands":[{"id":1,"label":"<2 km","land_km2":10.48,"p1":{"count":18,"share":8.9,"land_km2":10.48,"dens":0.429},"p2":{"count":11,"share":7.9,"land_km2":10.48,"dens":0.35},"p3":{"count":59,"share":12.1,"land_km2":10.48,"dens":1.876}},{"id":2,"label":"2–<5 km","land_km2":44.51,"p1":{"count":55,"share":27.1,"land_km2":44.51,"dens":0.309},"p2":{"count":41,"share":29.5,"land_km2":44.51,"dens":0.307},"p3":{"count":136,"share":27.8,"land_km2":44.51,"dens":1.019}},{"id":3,"label":"5–<10 km","land_km2":166.5,"p1":{"count":90,"share":44.3,"land_km2":166.5,"dens":0.135},"p2":{"count":54,"share":38.8,"land_km2":166.5,"dens":0.108},"p3":{"count":192,"share":39.3,"land_km2":166.5,"dens":0.384}},{"id":4,"label":"10–<20 km","land_km2":493.29,"p1":{"count":30,"share":14.8,"land_km2":493.29,"dens":0.015},"p2":{"count":27,"share":19.4,"land_km2":493.29,"dens":0.018},"p3":{"count":86,"share":17.6,"land_km2":493.29,"dens":0.058}},{"id":5,"label":"≥20 km","land_km2":396.69,"p1":{"count":10,"share":4.9,"land_km2":396.69,"dens":0.006},"p2":{"count":6,"share":4.3,"land_km2":396.69,"dens":0.005},"p3":{"count":16,"share":3.3,"land_km2":396.69,"dens":0.013}}],"periods":[{"key":"p1","label":"2016–2019","sub":"4 yrs · 203 openings","color":"#739b89"},{"key":"p2","label":"2020–2022","sub":"3 yrs · 139 openings","color":"#4b7485"},{"key":"p3","label":"2023–2025","sub":"3 yrs · 489 openings","color":"#1d574c"}]}</script>
+<script>
+(() => {
+  "use strict";
+  const D = JSON.parse(document.getElementById("fig-data").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  const elNS = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) if (v != null) n.setAttribute(k, String(v));
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  const PKEYS = ["p1", "p2", "p3"];
+  let selPeriod = "all"; // "all", "p1", "p2", "p3"
+  let selBand = 0;       // 0..4 (<2 km default)
+  let playing = false, timer = null, finished = false;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const btnPlay = document.getElementById("btn-play");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const btnAll = document.getElementById("btn-all");
+  const pBtns = [...document.querySelectorAll("#period-btns button")];
+  const svg = document.getElementById("svg-rings");
+
+  function stopPlay() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    updatePlayBtn();
+  }
+  function updatePlayBtn() {
+    if (playing) btnPlay.textContent = "Pause";
+    else if (finished) btnPlay.textContent = "Replay";
+    else btnPlay.textContent = "Play periods";
+  }
+  btnPlay.addEventListener("click", () => {
+    if (playing) { stopPlay(); return; }
+    finished = false;
+    if (selPeriod === "all" || selPeriod === "p3") selPeriod = "p1";
+    playing = true;
+    render();
+    timer = setInterval(() => {
+      const i = PKEYS.indexOf(selPeriod);
+      if (i >= PKEYS.length - 1) { finished = true; stopPlay(); return; }
+      selPeriod = PKEYS[i + 1];
+      render();
+    }, reducedMotion ? 1150 : 950);
+  });
+  btnPrev.addEventListener("click", () => {
+    stopPlay(); finished = false;
+    selPeriod = selPeriod === "all" ? "p3" : PKEYS[Math.max(0, PKEYS.indexOf(selPeriod) - 1)];
+    render();
+  });
+  btnNext.addEventListener("click", () => {
+    stopPlay(); finished = false;
+    selPeriod = selPeriod === "all" ? "p1" : PKEYS[Math.min(2, PKEYS.indexOf(selPeriod) + 1)];
+    render();
+  });
+  btnAll.addEventListener("click", () => { stopPlay(); finished = false; selPeriod = "all"; render(); });
+  pBtns.forEach(b => b.addEventListener("click", () => {
+    stopPlay(); finished = false;
+    selPeriod = (selPeriod === b.dataset.p) ? "all" : b.dataset.p;
+    render();
+  }));
+
+  svg.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); selBand = (selBand + 1) % 5; render(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); selBand = (selBand + 4) % 5; render(); }
+  });
+
+  function render() {
+    updatePlayBtn();
+    btnAll.setAttribute("aria-pressed", String(selPeriod === "all"));
+    pBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === selPeriod)));
+
+    svg.innerHTML = "";
+    const W = 980, H = 340, L = 66, R = 24, T = 36, B = 52;
+    const maxY = 2.0;
+    const sy = v => T + (1 - v / maxY) * (H - T - B);
+    const groupW = (W - L - R) / D.bands.length;
+    const barW = Math.min(40, groupW * 0.24);
+    const gap = 5;
+
+    svg.appendChild(elNS("text", { x: 4, y: 16, class: "unit-label" }, "Annual openings per land km²"));
+    for (const v of [0, 0.5, 1.0, 1.5, 2.0]) {
+      const y = sy(v);
+      svg.appendChild(elNS("line", { x1: L, y1: y, x2: W - R, y2: y, class: v === 0 ? "baseline" : "gridline" }));
+      svg.appendChild(elNS("text", { x: L - 10, y: y + 4.5, "text-anchor": "end", class: "axis-label" }, v.toFixed(1)));
+    }
+
+    D.bands.forEach((b, bi) => {
+      const gcx = L + groupW * (bi + 0.5);
+      const isBand = bi === selBand;
+      if (isBand) {
+        svg.appendChild(elNS("rect", {
+          x: L + groupW * bi + 6, y: T - 6, width: groupW - 12, height: H - T - B + 6, rx: 4,
+          fill: "#efe7dc", "fill-opacity": 0.65
+        }));
+      }
+
+      const totalW = barW * 3 + gap * 2;
+      const startX = gcx - totalW / 2;
+      D.periods.forEach((pm, pi) => {
+        const rec = b[pm.key];
+        const x = startX + pi * (barW + gap);
+        const y = sy(rec.dens);
+        const bh = Math.max(2, sy(0) - y);
+        const isHL = selPeriod === pm.key;
+        const muted = selPeriod !== "all" && !isHL;
+        const fill = isHL ? "#9e412a" : pm.color;
+
+        const rect = elNS("rect", {
+          x, y, width: barW, height: bh, rx: 2.5,
+          fill, "fill-opacity": muted ? 0.24 : 0.94,
+          stroke: isHL ? "#682414" : "#173b35", "stroke-width": isHL ? 1.5 : 0.8,
+          "stroke-opacity": muted ? 0.3 : 0.9,
+          class: "bar-hit bar-grp"
+        });
+        rect.appendChild(elNS("title", {}, `${b.label} · ${pm.label}: ${rec.dens.toFixed(3)} openings/km²/yr (${rec.count} openings)`));
+        rect.addEventListener("click", () => { selBand = bi; render(); });
+        svg.appendChild(rect);
+
+        // Direct value labels: show on highlighted period across ALL 5 bands simultaneously, or on p3 when viewing all
+        if (isHL || (selPeriod === "all" && (pi === 2 || bi === selBand))) {
+          svg.appendChild(elNS("text", {
+            x: x + barW / 2, y: y - 7, "text-anchor": "middle",
+            fill: isHL ? "#9e412a" : "#173b35",
+            "font-size": isHL ? 13 : 11.5, "font-weight": isHL ? 750 : 650, "font-family": "var(--sans)",
+            "paint-order": "stroke", stroke: "#fdfcf6", "stroke-width": 3.5
+          }, rec.dens.toFixed(3)));
+        }
+      });
+
+      const xl = elNS("text", {
+        x: gcx, y: H - 22, "text-anchor": "middle",
+        fill: isBand ? "#9e412a" : "#173b35", "font-size": 14, "font-weight": isBand ? 750 : 600, "font-family": "var(--sans)",
+        class: "bar-hit"
+      }, b.label);
+      xl.addEventListener("click", () => { selBand = bi; render(); });
+      svg.appendChild(xl);
+      svg.appendChild(elNS("text", {
+        x: gcx, y: H - 6, "text-anchor": "middle", fill: "#546b62", "font-size": 11.5, "font-family": "var(--sans)"
+      }, `${b.land_km2.toFixed(1)} km²`));
+    });
+
+    document.querySelectorAll("#ring-table tbody tr").forEach((tr, i) => tr.classList.toggle("hl", i === selBand));
+
+    const sb = D.bands[selBand];
+    document.getElementById("read-grid").innerHTML = `
+      <div>
+        <div class="kicker" style="margin-bottom:2px">Selected distance band${selPeriod !== "all" ? " · Highlighting " + D.periods.find(x => x.key === selPeriod).label : ""}</div>
+        <strong style="font:normal 19px/1.15 var(--serif);display:block">${sb.label} from early centre</strong>
+        <div style="font-size:12px;color:var(--muted)">Actual land area: ${sb.land_km2.toFixed(2)} km² · click any band to inspect</div>
+      </div>
+      ${D.periods.map(pm => `
+        <div class="rg-box" style="${selPeriod === pm.key ? "border-color:var(--brick);background:#fbf3ee" : ""}">
+          <div class="rl">${pm.label}</div>
+          <div class="rv${selPeriod === pm.key ? " accent" : ""}">${sb[pm.key].dens.toFixed(3)}</div>
+          <div class="rs">${sb[pm.key].count} openings (${sb[pm.key].share.toFixed(1)}% of period)</div>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  render();
+})();
+
+(() => {
+  const inStory = window.self !== window.top;
+  const wrap = document.getElementById("app") || document.querySelector("main");
+  if (inStory) document.documentElement.classList.add("in-story");
+  let lastH = 0, queued = 0;
+  function postHeight() {
+    queued = 0;
+    if (!inStory || !wrap) return;
+    const h = Math.ceil(wrap.getBoundingClientRect().height) + 6;
+    if (h > 80 && h !== lastH) {
+      lastH = h;
+      try {
+        window.parent.postMessage(JSON.stringify({
+          context: "iframe.resize",
+          src: window.location.href,
+          height: h
+        }), "*");
+      } catch {}
+    }
+  }
+  function schedule() { if (!queued) queued = requestAnimationFrame(postHeight); }
+  if ("ResizeObserver" in window && wrap) new ResizeObserver(schedule).observe(wrap);
+  window.addEventListener("resize", schedule);
+  document.addEventListener("toggle", () => { schedule(); setTimeout(postHeight, 60); }, true);
+  document.fonts && document.fonts.ready.then(schedule);
+  window.addEventListener("load", schedule);
+  window.__postStoryHeight = postHeight;
+  schedule();
+})();
+
+</script></body></html>

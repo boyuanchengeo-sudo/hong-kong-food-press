@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6ef">
+<title>Forecast evaluation: Top-100 hits across four methods · Hong Kong Food Atlas</title>
+<style>
+:root{
+  --paper:#f7f6ef;
+  --surface:#fdfcf6;
+  --ink:#173b35;
+  --muted:#546b62;
+  --brick:#9e412a;
+  --sage:#3a775d;
+  --teal:#226658;
+  --slate:#496b78;
+  --ochre:#a86b32;
+  --line:#cbd2c4;
+  --sea:#dce9e6;
+  --land:#eceadd;
+  --serif:"Iowan Old Style","Baskerville",Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI","PingFang HK",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font:14px/1.48 var(--sans);-webkit-font-smoothing:antialiased}
+html.in-story,html.in-story body{overflow:hidden}
+button,select,summary,input{font:inherit;color:inherit}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,svg:focus-visible,[tabindex="0"]:focus-visible{
+  outline:3px solid #bd5e2b;outline-offset:2px;border-radius:3px;
+}
+button:disabled{opacity:.42;cursor:default}
+h1,h2,h3,p{margin:0}
+
+.wrap{
+  width:min(1180px,100%);
+  margin-inline:auto;
+  padding:12px clamp(16px,2.8vw,36px) 14px;
+}
+.hero{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px 24px;
+  padding-bottom:10px;
+  border-bottom:2px solid var(--ink);
+}
+.kicker{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:3px;
+}
+.kicker i{display:inline-block;width:22px;height:1px;background:var(--brick)}
+.hero h1{
+  font:normal clamp(25px,2.8vw,35px)/1.08 var(--serif);
+  letter-spacing:-.025em;
+  color:var(--ink);
+}
+.hero h1 em{font-style:italic;color:var(--brick)}
+.hero-stats{display:flex;gap:22px;flex:none;padding-bottom:2px}
+.hero-stats div{display:flex;flex-direction:column;align-items:flex-start;white-space:nowrap}
+.hero-stats b{font:normal 23px/1.06 var(--serif);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.hero-stats span{font-size:11.5px;color:var(--muted)}
+
+.actioncue{
+  margin:9px 0 11px;
+  padding:3px 0 3px 12px;
+  border-inline-start:3px solid var(--brick);
+  color:var(--ink);
+  font-size:14.5px;
+  line-height:1.45;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 12px;
+}
+.actioncue strong{font-weight:650}
+.actioncue span{font-size:13.5px;color:var(--muted)}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 16px;
+  margin-bottom:11px;
+}
+.controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pill{
+  border:1px solid #9eae9f;
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--ink);
+  padding:6px 13px;
+  font-size:13.5px;
+  font-weight:600;
+  line-height:1.2;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+.pill:hover:not(:disabled){border-color:var(--ink);background:#eaefe4}
+.pill.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill.primary:hover:not(:disabled){background:#235048;border-color:#235048}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill.accent[aria-pressed="true"]{background:var(--brick);color:#fffdf8;border-color:var(--brick)}
+
+.select-ctl{
+  border:1px solid #9eae9f;
+  border-radius:5px;
+  background:var(--surface);
+  color:var(--ink);
+  padding:6px 10px;
+  font-size:13.5px;
+  font-weight:600;
+  min-height:34px;
+}
+.select-ctl:hover{border-color:var(--ink)}
+
+.panel{min-width:0;border-top:1px solid var(--ink);padding-top:8px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.panel h2{font:normal 20px/1.16 var(--serif);letter-spacing:-.015em;color:var(--ink)}
+.panel-sub{font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.35}
+.status-badge{
+  font-variant-numeric:lining-nums tabular-nums;
+  font-size:13.5px;
+  font-weight:650;
+  color:var(--muted);
+  white-space:nowrap;
+  padding:2px 9px;
+  border-radius:999px;
+}
+.status-badge.active{color:var(--brick);background:#f2e5df}
+
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 16px;
+  font-size:14px;
+  color:var(--ink);
+}
+.legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.swatch{display:inline-block;width:13px;height:13px;border:1px solid #758479;border-radius:2px;flex:none}
+.swatch-hatch{background:repeating-linear-gradient(135deg,#e4e1d4 0 3px,#8d8b80 3px 4px)}
+
+.mapbox{
+  position:relative;
+  background:var(--sea);
+  border:1px solid #b5c3b6;
+  border-radius:4px;
+  overflow:hidden;
+  line-height:0;
+}
+.mapbox svg{display:block;width:100%;height:auto;user-select:none}
+.map-land{fill:var(--land);stroke:#99afa1;stroke-width:.75;fill-rule:evenodd;pointer-events:none}
+.map-road{fill:none;stroke:#999077;stroke-width:.4;opacity:.26;pointer-events:none}
+.map-place{
+  font-family:var(--sans);
+  font-size:9.5px;
+  font-weight:650;
+  fill:#2e4a43;
+  paint-order:stroke;
+  stroke:var(--paper);
+  stroke-width:2.5;
+  stroke-linejoin:round;
+  pointer-events:none;
+  text-anchor:middle;
+}
+.map-north{
+  position:absolute;top:7px;right:9px;
+  font:700 11px/1.2 var(--sans);
+  color:#314e42;background:rgba(247,246,239,.86);
+  padding:2px 5px;border-radius:3px;pointer-events:none;
+}
+.map-scale{
+  position:absolute;bottom:8px;left:10px;
+  font:600 11px/1.2 var(--sans);
+  color:#314e42;background:rgba(247,246,239,.88);
+  padding:3px 6px;border-radius:3px;pointer-events:none;
+}
+.map-scale i{display:block;height:4px;border:1.2px solid #314e42;border-top:0;margin-top:2px}
+
+.readout-card{
+  margin-top:10px;
+  padding:9px 13px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:5px;
+}
+.readout-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #e1e5db;
+}
+.readout-title{font-size:14px;font-weight:700;color:var(--ink)}
+.readout-sub{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.axis-label{font-family:var(--sans);font-size:14px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.unit-label{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--muted)}
+.gridline{stroke:var(--line);stroke-width:1;stroke-opacity:.72}
+.baseline{stroke:var(--ink);stroke-width:1.25}
+.direct-val{
+  font-family:var(--sans);font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  paint-order:stroke;stroke:var(--paper);stroke-width:4;stroke-linejoin:round;pointer-events:none;
+}
+
+.foot{margin-top:11px;padding-top:8px;border-top:1px solid var(--line)}
+.source-line{font-size:12.5px;color:var(--muted);line-height:1.45}
+.methods-drawer{margin-top:6px}
+.methods-drawer summary{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13.5px;font-weight:650;color:var(--ink);padding:2px 0;list-style:none;
+}
+.methods-drawer summary::-webkit-details-marker{display:none}
+.methods-drawer summary::before{content:"▸";font-size:12px;color:var(--brick);transition:transform .15s ease}
+.methods-drawer[open] summary::before{transform:rotate(90deg)}
+.methods-drawer summary:hover{color:var(--brick)}
+.drawer-body{
+  margin-top:8px;padding:10px 13px;
+  background:var(--surface);border:1px solid var(--line);border-radius:5px;
+  font-size:13px;color:var(--muted);
+}
+.drawer-body p{margin-bottom:7px;line-height:1.48;max-width:105ch}
+.drawer-body p:last-child{margin-bottom:0}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:6px}
+.data-table th,.data-table td{padding:4px 6px;border-bottom:1px solid #e1e5db;text-align:right;white-space:nowrap}
+.data-table th:first-child,.data-table td:first-child{text-align:left;font-weight:650}
+.data-table thead th{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
+.data-table tr.hl,.data-table .hl{background:#e5ede2;font-weight:700}
+
+@media (prefers-reduced-motion:reduce){
+  .pill,.status-badge,.methods-drawer summary::before{transition:none}
+}
+
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:12px 16px 10px}
+.chart-svg{display:block;width:100%;height:auto;overflow:visible;user-select:none}
+.bar-hit{cursor:pointer}
+.bar-grp{transition:fill .2s ease,opacity .2s ease}
+.read-grid{display:grid;grid-template-columns:1.25fr repeat(4,minmax(0,1fr));gap:9px;align-items:center}
+.rg-box{padding:7px 9px;background:var(--paper);border:1px solid var(--line);border-radius:4px;font-variant-numeric:tabular-nums}
+.rg-box .rl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.rg-box .rv{font:normal 21px/1.15 var(--serif);color:var(--ink);margin-top:1px}
+.rg-box .rv.accent{color:var(--brick)}
+.rg-box .rs{font-size:11.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.bar-grp{transition:none}}
+@media (max-width:960px){.read-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<main class="wrap" id="app">
+  <header class="hero">
+    <div>
+      <p class="kicker">Rolling forecast evaluation <i aria-hidden="true"></i> Hong Kong, 2023–2025</p>
+      <h1>Top-100 hits across <em>four forecasting methods</em></h1>
+    </div>
+    <div class="hero-stats" aria-label="Held-out 2025 summary">
+      <div><b>60</b><span>ST-GNN (2025)</span></div>
+      <div><b>59</b><span>Logistic (2025)</span></div>
+      <div><b>57 / 53</b><span>Baselines (2025)</span></div>
+    </div>
+  </header>
+
+  <p class="actioncue">
+    <strong>Choose an evaluation year to highlight the hits for all four methods.</strong>
+    <span>2023 and 2024 were used for model development; 2025 is the held-out test year. Selecting a year highlights all four methods simultaneously on the same scale.</span>
+  </p>
+
+  <div class="toolbar">
+    <div class="controls-row">
+      <button type="button" class="pill primary" id="btn-play">Play years</button>
+      <button type="button" class="pill" id="btn-prev">Previous</button>
+      <button type="button" class="pill" id="btn-next">Next</button>
+    </div>
+    <div class="controls-row" id="year-btns" role="group" aria-label="Select evaluation year">
+      <button type="button" class="pill accent" data-y="all" aria-pressed="true">All years</button>
+      <button type="button" class="pill accent" data-y="2023" aria-pressed="false">2023 (dev)</button>
+      <button type="button" class="pill accent" data-y="2024" aria-pressed="false">2024 (dev)</button>
+      <button type="button" class="pill accent" data-y="2025" aria-pressed="false">2025 (held out)</button>
+    </div>
+  </div>
+
+  <section class="chart-card" aria-label="Horizontal grouped bar chart of Top-100 forecast hits across four methods">
+    <div class="panel-head" style="margin-bottom:5px">
+      <h2>Cells in each method’s Top 100 that recorded ≥1 opening</h2>
+      <div class="legend" aria-label="Evaluation years">
+        <span class="legend-item"><i class="swatch" style="background:#88a798"></i>2023 (dev)</span>
+        <span class="legend-item"><i class="swatch" style="background:#4b7485"></i>2024 (dev)</span>
+        <span class="legend-item"><i class="swatch" style="background:#1d574c"></i>2025 (held out)</span>
+        <span class="legend-item"><i class="swatch" style="background:#9e412a"></i>Highlighted year</span>
+      </div>
+    </div>
+    <svg id="svg-hits" class="chart-svg" viewBox="0 0 980 345" tabindex="0" role="group"
+         aria-label="Horizontal grouped bar chart comparing Top-100 hits across Previous-year count, Cumulative count, Logistic regression, and ST-GNN for 2023 (dev), 2024 (dev), and 2025 (held out)."></svg>
+  </section>
+
+  <div class="readout-card" aria-live="polite">
+    <div class="read-grid" id="read-grid"></div>
+  </div>
+
+  <footer class="foot">
+    <p class="source-line">
+      Hong Kong 500 m grid (5,517 cells). Metric: Top-100 hits = number of cells among each method’s top-100 ranked cells that recorded at least one store opening in that year. 2023 (49 active cells) and 2024 (84 active cells) were used for model development; 2025 (122 active cells) was held out for testing.
+    </p>
+    <details class="methods-drawer" id="details-drawer">
+      <summary>View full backtest metrics table (2023–2025)</summary>
+      <div class="drawer-body">
+        <p>In held-out 2025, ST-GNN (60 hits) and Logistic regression (59 hits) stay tightly grouped just ahead of Cumulative count (57) and Previous-year count (53), while capturing far more first-time active cells in the unseen pool (15 and 12 vs 1 for both count baselines).</p>
+        <table class="data-table" id="hits-table" aria-label="Backtest Top-100 hits, recall, AP, and unseen-cell hits across four methods">
+          <thead><tr><th>Evaluation year</th><th style="text-align:left">Method</th><th>Top-100 hits</th><th>Recall@100</th><th>Avg. precision (AP)</th><th>Unseen-pool Top-100 hits</th></tr></thead>
+          <tbody><tr data-y='2023'><td>2023 (dev)</td><td style='text-align:left'>Previous-year count</td><td>9 / 100</td><td>18.4%</td><td>0.048</td><td>0</td></tr><tr data-y='2023'><td>2023 (dev)</td><td style='text-align:left'>Cumulative count</td><td>31 / 100</td><td>63.3%</td><td>0.400</td><td>0</td></tr><tr data-y='2023'><td>2023 (dev)</td><td style='text-align:left'>Logistic regression</td><td>28 / 100</td><td>57.1%</td><td>0.350</td><td>4</td></tr><tr data-y='2023'><td>2023 (dev)</td><td style='text-align:left'>ST-GNN</td><td>30 / 100</td><td>61.2%</td><td>0.472</td><td>2</td></tr><tr data-y='2024'><td>2024 (dev)</td><td style='text-align:left'>Previous-year count</td><td>29 / 100</td><td>34.5%</td><td>0.252</td><td>0</td></tr><tr data-y='2024'><td>2024 (dev)</td><td style='text-align:left'>Cumulative count</td><td>51 / 100</td><td>60.7%</td><td>0.510</td><td>0</td></tr><tr data-y='2024'><td>2024 (dev)</td><td style='text-align:left'>Logistic regression</td><td>50 / 100</td><td>59.5%</td><td>0.572</td><td>13</td></tr><tr data-y='2024'><td>2024 (dev)</td><td style='text-align:left'>ST-GNN</td><td>49 / 100</td><td>58.3%</td><td>0.625</td><td>13</td></tr><tr data-y='2025'><td>2025 (held out)</td><td style='text-align:left'>Previous-year count</td><td>53 / 100</td><td>43.4%</td><td>0.325</td><td>1</td></tr><tr data-y='2025'><td>2025 (held out)</td><td style='text-align:left'>Cumulative count</td><td>57 / 100</td><td>46.7%</td><td>0.474</td><td>1</td></tr><tr data-y='2025'><td>2025 (held out)</td><td style='text-align:left'>Logistic regression</td><td>59 / 100</td><td>48.4%</td><td>0.569</td><td>12</td></tr><tr data-y='2025'><td>2025 (held out)</td><td style='text-align:left'>ST-GNN</td><td>60 / 100</td><td>49.2%</td><td>0.582</td><td>15</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+  </footer>
+</main>
+<script id="fig-data" type="application/json">{"methods":[{"key":"prior_count","label":"Previous-year count","desc":"Baseline: rank by prior year’s openings","y2023":{"hit100":9,"recall100":18.4,"ap":0.048,"unseen100":0,"positives":49,"role":"development"},"y2024":{"hit100":29,"recall100":34.5,"ap":0.252,"unseen100":0,"positives":84,"role":"development"},"y2025":{"hit100":53,"recall100":43.4,"ap":0.325,"unseen100":1,"positives":122,"role":"test"}},{"key":"historical_count","label":"Cumulative count","desc":"Baseline: rank by cumulative prior openings","y2023":{"hit100":31,"recall100":63.3,"ap":0.4,"unseen100":0,"positives":49,"role":"development"},"y2024":{"hit100":51,"recall100":60.7,"ap":0.51,"unseen100":0,"positives":84,"role":"development"},"y2025":{"hit100":57,"recall100":46.7,"ap":0.474,"unseen100":1,"positives":122,"role":"test"}},{"key":"logistic","label":"Logistic regression","desc":"Tabular model with spatial & network features","y2023":{"hit100":28,"recall100":57.1,"ap":0.35,"unseen100":4,"positives":49,"role":"development"},"y2024":{"hit100":50,"recall100":59.5,"ap":0.572,"unseen100":13,"positives":84,"role":"development"},"y2025":{"hit100":59,"recall100":48.4,"ap":0.569,"unseen100":12,"positives":122,"role":"test"}},{"key":"stgnn","label":"ST-GNN","desc":"Spatio-temporal graph neural network","y2023":{"hit100":30,"recall100":61.2,"ap":0.472,"unseen100":2,"positives":49,"role":"development"},"y2024":{"hit100":49,"recall100":58.3,"ap":0.625,"unseen100":13,"positives":84,"role":"development"},"y2025":{"hit100":60,"recall100":49.2,"ap":0.582,"unseen100":15,"positives":122,"role":"test"}}],"years":[{"key":"2023","label":"2023 (dev)","sub":"Development year · 49 active cells","color":"#88a798"},{"key":"2024","label":"2024 (dev)","sub":"Development year · 84 active cells","color":"#4b7485"},{"key":"2025","label":"2025 (held out)","sub":"Held-out test year · 122 active cells","color":"#1d574c"}]}</script>
+<script>
+(() => {
+  "use strict";
+  const D = JSON.parse(document.getElementById("fig-data").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  const elNS = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) if (v != null) n.setAttribute(k, String(v));
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  const YKEYS = ["2023", "2024", "2025"];
+  let selYear = "all"; // "all", "2023", "2024", "2025"
+  let playing = false, timer = null, finished = false;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const btnPlay = document.getElementById("btn-play");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const yBtns = [...document.querySelectorAll("#year-btns button")];
+  const svg = document.getElementById("svg-hits");
+
+  function stopPlay() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    updatePlayBtn();
+  }
+  function updatePlayBtn() {
+    if (playing) btnPlay.textContent = "Pause";
+    else if (finished) btnPlay.textContent = "Replay";
+    else btnPlay.textContent = "Play years";
+  }
+  btnPlay.addEventListener("click", () => {
+    if (playing) { stopPlay(); return; }
+    finished = false;
+    if (selYear === "all" || selYear === "2025") selYear = "2023";
+    playing = true;
+    render();
+    timer = setInterval(() => {
+      const i = YKEYS.indexOf(selYear);
+      if (i >= YKEYS.length - 1) { finished = true; stopPlay(); return; }
+      selYear = YKEYS[i + 1];
+      render();
+    }, reducedMotion ? 1150 : 950);
+  });
+  btnPrev.addEventListener("click", () => {
+    stopPlay(); finished = false;
+    selYear = selYear === "all" ? "2025" : YKEYS[Math.max(0, YKEYS.indexOf(selYear) - 1)];
+    render();
+  });
+  btnNext.addEventListener("click", () => {
+    stopPlay(); finished = false;
+    selYear = selYear === "all" ? "2023" : YKEYS[Math.min(2, YKEYS.indexOf(selYear) + 1)];
+    render();
+  });
+  yBtns.forEach(b => b.addEventListener("click", () => {
+    stopPlay(); finished = false;
+    selYear = (selYear === b.dataset.y && b.dataset.y !== "all") ? "all" : b.dataset.y;
+    render();
+  }));
+
+  svg.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); btnNext.click(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); btnPrev.click(); }
+  });
+
+  function render() {
+    updatePlayBtn();
+    yBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.y === selYear)));
+
+    svg.innerHTML = "";
+    const W = 980, H = 345, L = 195, R = 48, T = 20, B = 48;
+    const maxX = 70;
+    const sx = v => L + (v / maxX) * (W - L - R);
+    const groupH = (H - T - B) / D.methods.length;
+    const barH = 16;
+    const gap = 4;
+
+    for (const v of [0, 10, 20, 30, 40, 50, 60, 70]) {
+      const x = sx(v);
+      svg.appendChild(elNS("line", { x1: x, y1: T, x2: x, y2: H - B, class: v === 0 ? "baseline" : "gridline" }));
+      svg.appendChild(elNS("text", { x, y: H - 24, "text-anchor": "middle", class: "axis-label" }, String(v)));
+    }
+    svg.appendChild(elNS("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle", class: "unit-label" }, "Top-100 hits (cells recording ≥1 opening in that year)"));
+
+    D.methods.forEach((m, mi) => {
+      const gcy = T + groupH * (mi + 0.5);
+      if (mi > 0) {
+        svg.appendChild(elNS("line", { x1: 8, y1: T + groupH * mi, x2: W - R, y2: T + groupH * mi, stroke: "#e1e5db", "stroke-width": 1 }));
+      }
+      svg.appendChild(elNS("text", {
+        x: L - 14, y: gcy + 5, "text-anchor": "end",
+        fill: "#173b35", "font-size": 15, "font-weight": 700, "font-family": "var(--sans)"
+      }, m.label));
+
+      const totalH = barH * 3 + gap * 2;
+      const startY = gcy - totalH / 2;
+      D.years.forEach((ym, yi) => {
+        const rec = m["y" + ym.key];
+        const y = startY + yi * (barH + gap);
+        const bw = Math.max(2, sx(rec.hit100) - sx(0));
+        const isHL = selYear === ym.key;
+        const muted = selYear !== "all" && !isHL;
+        const fill = isHL ? "#9e412a" : ym.color;
+
+        const rect = elNS("rect", {
+          x: sx(0), y, width: bw, height: barH, rx: 2.5,
+          fill, "fill-opacity": muted ? 0.22 : 0.94,
+          stroke: isHL ? "#682414" : "#173b35", "stroke-width": isHL ? 1.4 : 0.7,
+          "stroke-opacity": muted ? 0.28 : 0.85,
+          class: "bar-hit bar-grp"
+        });
+        rect.appendChild(elNS("title", {}, `${m.label} · ${ym.label}: ${rec.hit100} Top-100 hits (Recall ${rec.recall100.toFixed(1)}%, AP ${rec.ap.toFixed(3)})`));
+        rect.addEventListener("click", () => { stopPlay(); finished = false; selYear = (selYear === ym.key) ? "all" : ym.key; render(); });
+        svg.appendChild(rect);
+
+        if (selYear === "all" || isHL) {
+          svg.appendChild(elNS("text", {
+            x: sx(rec.hit100) + 7, y: y + barH - 3.5, "text-anchor": "start",
+            fill: isHL ? "#9e412a" : "#173b35",
+            "font-size": isHL ? 14 : 12.5, "font-weight": isHL ? 750 : 650, "font-family": "var(--sans)"
+          }, isHL ? `${rec.hit100} hits` : String(rec.hit100)));
+        }
+      });
+    });
+
+    document.querySelectorAll("#hits-table tbody tr").forEach(tr => tr.classList.toggle("hl", selYear !== "all" && tr.dataset.y === selYear));
+
+    const focusKey = selYear === "all" ? "2025" : selYear;
+    const fMeta = D.years.find(y => y.key === focusKey);
+    document.getElementById("read-grid").innerHTML = `
+      <div>
+        <div class="kicker" style="margin-bottom:2px">${selYear === "all" ? "Held-out benchmark (all years shown)" : "Highlighted evaluation year"}</div>
+        <strong style="font:normal 19px/1.15 var(--serif);display:block">${fMeta.label}</strong>
+        <div style="font-size:12px;color:var(--muted)">${fMeta.sub}</div>
+      </div>
+      ${D.methods.map(m => {
+        const rec = m["y" + focusKey];
+        return `
+          <div class="rg-box">
+            <div class="rl">${m.label}</div>
+            <div class="rv${m.key === "stgnn" || selYear !== "all" ? " accent" : ""}">${rec.hit100}</div>
+            <div class="rs">Recall ${rec.recall100.toFixed(1)}% · AP ${rec.ap.toFixed(3)}</div>
+          </div>
+        `;
+      }).join("")}
+    `;
+  }
+
+  render();
+})();
+
+(() => {
+  const inStory = window.self !== window.top;
+  const wrap = document.getElementById("app") || document.querySelector("main");
+  if (inStory) document.documentElement.classList.add("in-story");
+  let lastH = 0, queued = 0;
+  function postHeight() {
+    queued = 0;
+    if (!inStory || !wrap) return;
+    const h = Math.ceil(wrap.getBoundingClientRect().height) + 6;
+    if (h > 80 && h !== lastH) {
+      lastH = h;
+      try {
+        window.parent.postMessage(JSON.stringify({
+          context: "iframe.resize",
+          src: window.location.href,
+          height: h
+        }), "*");
+      } catch {}
+    }
+  }
+  function schedule() { if (!queued) queued = requestAnimationFrame(postHeight); }
+  if ("ResizeObserver" in window && wrap) new ResizeObserver(schedule).observe(wrap);
+  window.addEventListener("resize", schedule);
+  document.addEventListener("toggle", () => { schedule(); setTimeout(postHeight, 60); }, true);
+  document.fonts && document.fonts.ready.then(schedule);
+  window.addEventListener("load", schedule);
+  window.__postStoryHeight = postHeight;
+  schedule();
+})();
+
+</script></body></html>

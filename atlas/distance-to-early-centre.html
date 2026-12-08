@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6ef">
+<title>Distance from newly opened stores to the 2016–2019 mean centre · Hong Kong Food Atlas</title>
+<style>
+:root{
+  --paper:#f7f6ef;
+  --surface:#fdfcf6;
+  --ink:#173b35;
+  --muted:#546b62;
+  --brick:#9e412a;
+  --sage:#3a775d;
+  --teal:#226658;
+  --slate:#496b78;
+  --ochre:#a86b32;
+  --line:#cbd2c4;
+  --sea:#dce9e6;
+  --land:#eceadd;
+  --serif:"Iowan Old Style","Baskerville",Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next",Avenir,"Segoe UI","PingFang HK",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font:14px/1.48 var(--sans);-webkit-font-smoothing:antialiased}
+html.in-story,html.in-story body{overflow:hidden}
+button,select,summary,input{font:inherit;color:inherit}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,svg:focus-visible,[tabindex="0"]:focus-visible{
+  outline:3px solid #bd5e2b;outline-offset:2px;border-radius:3px;
+}
+button:disabled{opacity:.42;cursor:default}
+h1,h2,h3,p{margin:0}
+
+.wrap{
+  width:min(1180px,100%);
+  margin-inline:auto;
+  padding:12px clamp(16px,2.8vw,36px) 14px;
+}
+.hero{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px 24px;
+  padding-bottom:10px;
+  border-bottom:2px solid var(--ink);
+}
+.kicker{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:3px;
+}
+.kicker i{display:inline-block;width:22px;height:1px;background:var(--brick)}
+.hero h1{
+  font:normal clamp(25px,2.8vw,35px)/1.08 var(--serif);
+  letter-spacing:-.025em;
+  color:var(--ink);
+}
+.hero h1 em{font-style:italic;color:var(--brick)}
+.hero-stats{display:flex;gap:22px;flex:none;padding-bottom:2px}
+.hero-stats div{display:flex;flex-direction:column;align-items:flex-start;white-space:nowrap}
+.hero-stats b{font:normal 23px/1.06 var(--serif);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.hero-stats span{font-size:11.5px;color:var(--muted)}
+
+.actioncue{
+  margin:9px 0 11px;
+  padding:3px 0 3px 12px;
+  border-inline-start:3px solid var(--brick);
+  color:var(--ink);
+  font-size:14.5px;
+  line-height:1.45;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 12px;
+}
+.actioncue strong{font-weight:650}
+.actioncue span{font-size:13.5px;color:var(--muted)}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 16px;
+  margin-bottom:11px;
+}
+.controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pill{
+  border:1px solid #9eae9f;
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--ink);
+  padding:6px 13px;
+  font-size:13.5px;
+  font-weight:600;
+  line-height:1.2;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+.pill:hover:not(:disabled){border-color:var(--ink);background:#eaefe4}
+.pill.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill.primary:hover:not(:disabled){background:#235048;border-color:#235048}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill.accent[aria-pressed="true"]{background:var(--brick);color:#fffdf8;border-color:var(--brick)}
+
+.select-ctl{
+  border:1px solid #9eae9f;
+  border-radius:5px;
+  background:var(--surface);
+  color:var(--ink);
+  padding:6px 10px;
+  font-size:13.5px;
+  font-weight:600;
+  min-height:34px;
+}
+.select-ctl:hover{border-color:var(--ink)}
+
+.panel{min-width:0;border-top:1px solid var(--ink);padding-top:8px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.panel h2{font:normal 20px/1.16 var(--serif);letter-spacing:-.015em;color:var(--ink)}
+.panel-sub{font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.35}
+.status-badge{
+  font-variant-numeric:lining-nums tabular-nums;
+  font-size:13.5px;
+  font-weight:650;
+  color:var(--muted);
+  white-space:nowrap;
+  padding:2px 9px;
+  border-radius:999px;
+}
+.status-badge.active{color:var(--brick);background:#f2e5df}
+
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 16px;
+  font-size:14px;
+  color:var(--ink);
+}
+.legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.swatch{display:inline-block;width:13px;height:13px;border:1px solid #758479;border-radius:2px;flex:none}
+.swatch-hatch{background:repeating-linear-gradient(135deg,#e4e1d4 0 3px,#8d8b80 3px 4px)}
+
+.mapbox{
+  position:relative;
+  background:var(--sea);
+  border:1px solid #b5c3b6;
+  border-radius:4px;
+  overflow:hidden;
+  line-height:0;
+}
+.mapbox svg{display:block;width:100%;height:auto;user-select:none}
+.map-land{fill:var(--land);stroke:#99afa1;stroke-width:.75;fill-rule:evenodd;pointer-events:none}
+.map-road{fill:none;stroke:#999077;stroke-width:.4;opacity:.26;pointer-events:none}
+.map-place{
+  font-family:var(--sans);
+  font-size:9.5px;
+  font-weight:650;
+  fill:#2e4a43;
+  paint-order:stroke;
+  stroke:var(--paper);
+  stroke-width:2.5;
+  stroke-linejoin:round;
+  pointer-events:none;
+  text-anchor:middle;
+}
+.map-north{
+  position:absolute;top:7px;right:9px;
+  font:700 11px/1.2 var(--sans);
+  color:#314e42;background:rgba(247,246,239,.86);
+  padding:2px 5px;border-radius:3px;pointer-events:none;
+}
+.map-scale{
+  position:absolute;bottom:8px;left:10px;
+  font:600 11px/1.2 var(--sans);
+  color:#314e42;background:rgba(247,246,239,.88);
+  padding:3px 6px;border-radius:3px;pointer-events:none;
+}
+.map-scale i{display:block;height:4px;border:1.2px solid #314e42;border-top:0;margin-top:2px}
+
+.readout-card{
+  margin-top:10px;
+  padding:9px 13px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:5px;
+}
+.readout-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #e1e5db;
+}
+.readout-title{font-size:14px;font-weight:700;color:var(--ink)}
+.readout-sub{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.axis-label{font-family:var(--sans);font-size:14px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.unit-label{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--muted)}
+.gridline{stroke:var(--line);stroke-width:1;stroke-opacity:.72}
+.baseline{stroke:var(--ink);stroke-width:1.25}
+.direct-val{
+  font-family:var(--sans);font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  paint-order:stroke;stroke:var(--paper);stroke-width:4;stroke-linejoin:round;pointer-events:none;
+}
+
+.foot{margin-top:11px;padding-top:8px;border-top:1px solid var(--line)}
+.source-line{font-size:12.5px;color:var(--muted);line-height:1.45}
+.methods-drawer{margin-top:6px}
+.methods-drawer summary{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13.5px;font-weight:650;color:var(--ink);padding:2px 0;list-style:none;
+}
+.methods-drawer summary::-webkit-details-marker{display:none}
+.methods-drawer summary::before{content:"▸";font-size:12px;color:var(--brick);transition:transform .15s ease}
+.methods-drawer[open] summary::before{transform:rotate(90deg)}
+.methods-drawer summary:hover{color:var(--brick)}
+.drawer-body{
+  margin-top:8px;padding:10px 13px;
+  background:var(--surface);border:1px solid var(--line);border-radius:5px;
+  font-size:13px;color:var(--muted);
+}
+.drawer-body p{margin-bottom:7px;line-height:1.48;max-width:105ch}
+.drawer-body p:last-child{margin-bottom:0}
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:6px}
+.data-table th,.data-table td{padding:4px 6px;border-bottom:1px solid #e1e5db;text-align:right;white-space:nowrap}
+.data-table th:first-child,.data-table td:first-child{text-align:left;font-weight:650}
+.data-table thead th{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
+.data-table tr.hl,.data-table .hl{background:#e5ede2;font-weight:700}
+
+@media (prefers-reduced-motion:reduce){
+  .pill,.status-badge,.methods-drawer summary::before{transition:none}
+}
+
+.box-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.95fr);gap:24px;align-items:start}
+.chart-svg{display:block;width:100%;height:auto;overflow:visible;user-select:none}
+.box-hit{fill:transparent;cursor:pointer}
+.box-hit:hover{fill:rgba(23,59,53,.045)}
+.box-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--muted);margin-top:4px}
+.box-legend span{display:inline-flex;align-items:center;gap:6px}
+.side-card{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:13px 15px}
+.side-kicker{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.side-title{font:normal 24px/1.15 var(--serif);color:var(--ink);margin-bottom:2px}
+.side-sub{font-size:13px;color:var(--muted);margin-bottom:10px}
+.big-stat{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-block:1px solid var(--line);margin-bottom:10px}
+.big-stat b{font:normal 36px/1 var(--serif);color:var(--brick);font-variant-numeric:lining-nums tabular-nums}
+.big-stat span{font-size:13px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:650;color:var(--ink)}
+.mini-list{margin-top:11px;padding-top:9px;border-top:1px solid var(--line);display:grid;gap:5px}
+.mini-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:4px;border:1px solid transparent;background:transparent;font-size:13px;font-variant-numeric:tabular-nums;width:100%;text-align:left}
+.mini-row:hover{background:#eaefe4;border-color:var(--line)}
+.mini-row[aria-pressed="true"]{background:#dce9e6;border-color:var(--ink);font-weight:700}
+@media (max-width:940px){.box-layout{grid-template-columns:1fr}}
+</style></head>
+<body>
+<main class="wrap" id="app">
+  <header class="hero">
+    <div>
+      <p class="kicker">Opening patterns <i aria-hidden="true"></i> Hong Kong, 2016–2025</p>
+      <h1>Distance to the <em>early mean centre</em></h1>
+    </div>
+    <div class="hero-stats" aria-label="Dataset summary">
+      <div><b>831</b><span>openings</span></div>
+      <div><b>~6.1 km</b><span>typical median</span></div>
+      <div><b>3</b><span>periods</span></div>
+    </div>
+  </header>
+
+  <p class="actioncue">
+    <strong>Select a period to read its median distance and opening count.</strong>
+    <span>Use the period buttons, click a box, or press Left / Right arrows.</span>
+  </p>
+
+  <div class="toolbar">
+    <div class="controls-row" role="group" aria-label="Select opening period" id="period-btns"></div>
+    <div class="box-legend" aria-label="Boxplot guide">
+      <span><svg width="16" height="12" aria-hidden="true"><rect x="1" y="1" width="14" height="10" fill="#d5cfb0" stroke="#173b35" stroke-width="1.2"/></svg>Interquartile range (25th–75th pct)</span>
+      <span><svg width="16" height="12" aria-hidden="true"><line x1="1" y1="6" x2="15" y2="6" stroke="#9e412a" stroke-width="2.5"/></svg>Median</span>
+      <span><svg width="16" height="12" aria-hidden="true"><line x1="8" y1="1" x2="8" y2="11" stroke="#546b62" stroke-width="1.3"/><line x1="3" y1="1" x2="13" y2="1" stroke="#546b62" stroke-width="1.3"/><line x1="3" y1="11" x2="13" y2="11" stroke="#546b62" stroke-width="1.3"/></svg>Whiskers (1.5 × IQR)</span>
+      <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="3" fill="#c7bc8c" stroke="#546b62" stroke-width="1"/></svg>Outliers (&gt; 1.5 × IQR)</span>
+    </div>
+  </div>
+
+  <div class="box-layout">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Straight-line distance to the 2016–2019 mean centre</h2>
+        <span class="status-badge" id="chart-badge">All 3 periods</span>
+      </div>
+      <p class="panel-sub">All 831 recorded openings measured in kilometres to the same early centre</p>
+      <svg id="box-svg" class="chart-svg" viewBox="0 0 660 325" tabindex="0" role="group"
+           aria-label="Side-by-side boxplots of opening distance to the 2016–2019 mean centre across three periods, in kilometres."></svg>
+    </section>
+
+    <aside class="side-card" aria-live="polite">
+      <div class="side-kicker" id="side-kicker">Selected period</div>
+      <h2 class="side-title" id="side-title">All three periods</h2>
+      <p class="side-sub" id="side-sub">831 recorded openings across Hong Kong</p>
+      <div class="big-stat"><b id="side-med">6.08–6.15 km</b><span id="side-med-lbl">period medians</span></div>
+      <dl class="kv" id="side-kv"></dl>
+      <div class="mini-list" id="mini-list" role="group" aria-label="Quick period comparison"></div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <p class="source-line">
+      Hong Kong, 2016–2025 (203, 139, and 489 openings across the three periods; 831 total). Every opening’s straight-line distance (km, Hong Kong 1980 Grid) is measured to the unweighted 2016–2019 mean centre. Whiskers extend to the farthest points within 1.5 × IQR of the quartiles; dots mark outliers beyond that bound.
+    </p>
+    <details class="methods-drawer" id="details-drawer">
+      <summary>View period summary table &amp; whisker definition</summary>
+      <div class="drawer-body">
+        <p>Using one fixed early reference centre (E 834,031 m, N 821,088 m) tests whether later waves moved systematically farther outward. Despite a sharp rise in opening volume in 2023–2025, the median distance stayed near 6 km in all three periods (6.08, 6.15, and 6.03 km). Whiskers follow the standard Tukey 1.5 × IQR rule.</p>
+        <table class="data-table" id="summary-table" aria-label="Distance distribution by period in kilometres">
+          <thead><tr><th>Period</th><th>Openings</th><th>Q1 (km)</th><th>Median (km)</th><th>Q3 (km)</th><th>IQR (km)</th><th>Whisker range (km)</th><th>Outliers (n)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </footer>
+</main>
+<script id="fig-data" type="application/json">{"boxes": [{"key": "2016-2019", "label": "2016–2019", "n": 203, "min": 0.305, "wlo": 0.305, "q1": 3.968, "median": 6.084, "q3": 8.521, "iqr": 4.552, "whi": 13.526, "max": 22.841, "mean": 7.54, "outliers": [17.127, 17.569, 18.034, 18.049, 18.108, 18.128, 18.186, 18.338, 18.38, 18.868, 18.913, 19.28, 19.435, 19.435, 19.525, 19.589, 19.655, 19.797, 20.014, 20.109, 20.517, 21.461, 21.563, 21.939, 22.324, 22.755, 22.837, 22.841]}, {"key": "2020-2022", "label": "2020–2022", "n": 139, "min": 0.524, "wlo": 0.524, "q1": 4.248, "median": 6.153, "q3": 9.282, "iqr": 5.034, "whi": 13.982, "max": 20.576, "mean": 7.706, "outliers": [18.128, 18.253, 18.298, 18.661, 18.921, 19.28, 19.289, 19.291, 19.444, 19.594, 19.757, 19.962, 20.009, 20.009, 20.009, 20.291, 20.546, 20.576]}, {"key": "2023-2025", "label": "2023–2025", "n": 489, "min": 0.252, "wlo": 0.252, "q1": 3.921, "median": 6.033, "q3": 8.406, "iqr": 4.486, "whi": 13.832, "max": 23.313, "mean": 7.086, "outliers": [15.971, 15.971, 17.425, 17.834, 17.899, 17.899, 17.905, 17.905, 17.924, 17.926, 18.056, 18.063, 18.175, 18.175, 18.175, 18.188, 18.37, 18.563, 18.569, 19.28, 19.439, 19.44, 19.444, 19.503, 19.503, 19.557, 19.645, 19.655, 19.681, 19.688, 19.718, 19.718, 19.74, 19.793, 19.807, 19.807, 19.956, 19.993, 20.07, 20.072, 20.072, 20.072, 20.279, 20.505, 20.505, 21.019, 21.066, 21.528, 21.865, 21.939, 22.343, 22.518, 22.536, 23.313]}]}</script>
+<script>
+(() => {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("fig-data").textContent).boxes;
+  const NS = "http://www.w3.org/2000/svg";
+  const elNS = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) if (v != null) n.setAttribute(k, String(v));
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  let activeIdx = null; // null = all 3 periods visible in balanced comparison
+  const svg = document.getElementById("box-svg");
+  const btnsWrap = document.getElementById("period-btns");
+  const miniList = document.getElementById("mini-list");
+  const badge = document.getElementById("chart-badge");
+
+  // Populate controls
+  const allBtn = document.createElement("button");
+  allBtn.type = "button"; allBtn.className = "pill"; allBtn.textContent = "All periods";
+  allBtn.addEventListener("click", () => select(null));
+  btnsWrap.appendChild(allBtn);
+
+  const pBtns = DATA.map((b, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pill accent"; btn.textContent = b.label;
+    btn.dataset.idx = String(i);
+    btn.addEventListener("click", () => select(activeIdx === i ? null : i));
+    btnsWrap.appendChild(btn);
+    return btn;
+  });
+
+  const miniBtns = DATA.map((b, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "mini-row";
+    btn.innerHTML = `<span>${b.label}</span><span><strong>${b.median.toFixed(2)} km</strong> · n = ${b.n}</span>`;
+    btn.addEventListener("click", () => select(i));
+    miniList.appendChild(btn);
+    return btn;
+  });
+
+  document.querySelector("#summary-table tbody").innerHTML = DATA.map((b, i) =>
+    `<tr data-i="${i}"><td>${b.label}</td><td>${b.n}</td><td>${b.q1.toFixed(2)}</td><td>${b.median.toFixed(2)}</td><td>${b.q3.toFixed(2)}</td><td>${b.iqr.toFixed(2)}</td><td>${b.wlo.toFixed(2)}–${b.whi.toFixed(2)}</td><td>${b.outliers.length}</td></tr>`
+  ).join("");
+
+  const BOX = { w: 660, h: 325, l: 58, r: 22, t: 28, b: 42, yMax: 25 };
+  const cy = v => BOX.t + (1 - v / BOX.yMax) * (BOX.h - BOX.t - BOX.b);
+  const cx = i => BOX.l + ((i + 0.5) / 3) * (BOX.w - BOX.l - BOX.r);
+
+  function render() {
+    svg.innerHTML = "";
+    svg.appendChild(elNS("text", { x: 4, y: BOX.t - 10, class: "unit-label" }, "Distance (km)"));
+    for (let v = 0; v <= 25; v += 5) {
+      const y = cy(v);
+      svg.appendChild(elNS("line", { x1: BOX.l, y1: y.toFixed(1), x2: BOX.w - BOX.r, y2: y.toFixed(1), class: v === 0 ? "baseline" : "gridline" }));
+      svg.appendChild(elNS("text", { x: BOX.l - 9, y: (y + 4.5).toFixed(1), "text-anchor": "end", class: "axis-label" }, String(v)));
+    }
+
+    // Subtle reference band across the ~6 km median corridor
+    const medMin = Math.min(...DATA.map(d => d.median)), medMax = Math.max(...DATA.map(d => d.median));
+    svg.appendChild(elNS("line", {
+      x1: BOX.l, y1: cy(6.08).toFixed(1), x2: BOX.w - BOX.r, y2: cy(6.08).toFixed(1),
+      stroke: "#9e412a", "stroke-width": 1, "stroke-dasharray": "4 4", "stroke-opacity": 0.35
+    }));
+
+    const colW = (BOX.w - BOX.l - BOX.r) / 3;
+    DATA.forEach((b, i) => {
+      const x = cx(i);
+      const isAct = activeIdx === i;
+      const dim = activeIdx !== null && !isAct;
+      const g = elNS("g", { opacity: dim ? 0.34 : 1 });
+
+      if (isAct) {
+        g.appendChild(elNS("rect", {
+          x: (x - colW * 0.43).toFixed(1), y: BOX.t,
+          width: (colW * 0.86).toFixed(1), height: BOX.h - BOX.t - BOX.b,
+          fill: "#dce9e6", "fill-opacity": 0.55, rx: 4
+        }));
+      }
+
+      // Whisker line & caps
+      const boxW = 92;
+      const capW = 46;
+      const strokeCol = isAct ? "#9e412a" : "#445c53";
+      g.appendChild(elNS("line", { x1: x, y1: cy(b.whi), x2: x, y2: cy(b.q3), stroke: strokeCol, "stroke-width": isAct ? 2 : 1.5 }));
+      g.appendChild(elNS("line", { x1: x, y1: cy(b.q1), x2: x, y2: cy(b.wlo), stroke: strokeCol, "stroke-width": isAct ? 2 : 1.5 }));
+      g.appendChild(elNS("line", { x1: x - capW / 2, y1: cy(b.whi), x2: x + capW / 2, y2: cy(b.whi), stroke: strokeCol, "stroke-width": isAct ? 2 : 1.5 }));
+      g.appendChild(elNS("line", { x1: x - capW / 2, y1: cy(b.wlo), x2: x + capW / 2, y2: cy(b.wlo), stroke: strokeCol, "stroke-width": isAct ? 2 : 1.5 }));
+
+      // IQR box
+      const yQ3 = cy(b.q3), yQ1 = cy(b.q1);
+      g.appendChild(elNS("rect", {
+        x: (x - boxW / 2).toFixed(1), y: yQ3.toFixed(1),
+        width: boxW, height: Math.max(2, yQ1 - yQ3).toFixed(1),
+        fill: isAct ? "#e6d2c5" : "#d3cda9",
+        stroke: isAct ? "#9e412a" : "#173b35",
+        "stroke-width": isAct ? 2.2 : 1.4, rx: 2
+      }));
+
+      // Median bar + direct median value label
+      const yMed = cy(b.median);
+      g.appendChild(elNS("line", {
+        x1: (x - boxW / 2).toFixed(1), y1: yMed.toFixed(1),
+        x2: (x + boxW / 2).toFixed(1), y2: yMed.toFixed(1),
+        stroke: "#9e412a", "stroke-width": isAct ? 3.2 : 2.6
+      }));
+      g.appendChild(elNS("text", {
+        x: (x + boxW / 2 + 8).toFixed(1), y: (yMed + 4.5).toFixed(1),
+        fill: "#9e412a", class: "direct-val"
+      }, `${b.median.toFixed(2)} km`));
+
+      // Outliers with slight deterministic horizontal jitter so dense clusters stay readable
+      b.outliers.forEach((d, k) => {
+        const jitter = ((k % 5) - 2) * 3.1;
+        g.appendChild(elNS("circle", {
+          cx: (x + jitter).toFixed(1), cy: cy(d).toFixed(1), r: isAct ? 2.9 : 2.4,
+          fill: isAct ? "#9e412a" : "#bfb483",
+          "fill-opacity": isAct ? 0.78 : 0.72,
+          stroke: isAct ? "#6e2514" : "#546b62",
+          "stroke-width": 0.7
+        }));
+      });
+
+      // X axis label + count
+      g.appendChild(elNS("text", {
+        x: x.toFixed(1), y: BOX.h - 20, "text-anchor": "middle",
+        class: "axis-label", fill: isAct ? "#9e412a" : "#173b35",
+        "font-weight": isAct ? 750 : 600
+      }, b.label));
+      g.appendChild(elNS("text", {
+        x: x.toFixed(1), y: BOX.h - 3, "text-anchor": "middle",
+        "font-size": 12.5, fill: "#546b62", "font-family": "var(--sans)"
+      }, `n = ${b.n}`));
+
+      svg.appendChild(g);
+
+      // Hit target
+      const hit = elNS("rect", {
+        x: (BOX.l + i * colW).toFixed(1), y: BOX.t,
+        width: colW.toFixed(1), height: BOX.h - BOX.t - BOX.b + 38, class: "box-hit"
+      });
+      hit.addEventListener("click", () => select(activeIdx === i ? null : i));
+      svg.appendChild(hit);
+    });
+
+    // Update controls & readout
+    allBtn.setAttribute("aria-pressed", String(activeIdx === null));
+    pBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(activeIdx === i)));
+    miniBtns.forEach((b, i) => b.setAttribute("aria-pressed", String(activeIdx === i)));
+    document.querySelectorAll("#summary-table tbody tr").forEach(tr =>
+      tr.classList.toggle("hl", activeIdx !== null && Number(tr.dataset.i) === activeIdx)
+    );
+
+    if (activeIdx === null) {
+      badge.textContent = "All 3 periods"; badge.classList.remove("active");
+      document.getElementById("side-kicker").textContent = "Three-period comparison";
+      document.getElementById("side-title").textContent = "All three periods";
+      document.getElementById("side-sub").textContent = "831 openings measured to the 2016–2019 mean centre";
+      document.getElementById("side-med").textContent = "6.03–6.15 km";
+      document.getElementById("side-med-lbl").textContent = "median range";
+      document.getElementById("side-kv").innerHTML = `
+        <dt>2016–2019 (n = 203)</dt><dd>6.08 km (IQR 3.97–8.52)</dd>
+        <dt>2020–2022 (n = 139)</dt><dd>6.15 km (IQR 4.25–9.28)</dd>
+        <dt>2023–2025 (n = 489)</dt><dd>6.03 km (IQR 3.92–8.41)</dd>
+        <dt>Total outliers (&gt; 1.5×IQR)</dt><dd>100 openings (max 23.31 km)</dd>
+      `;
+    } else {
+      const b = DATA[activeIdx];
+      badge.textContent = `${b.label} · ${b.n} openings`; badge.classList.add("active");
+      document.getElementById("side-kicker").textContent = "Selected period";
+      document.getElementById("side-title").textContent = b.label;
+      document.getElementById("side-sub").textContent = `${b.n} recorded openings`;
+      document.getElementById("side-med").textContent = `${b.median.toFixed(2)} km`;
+      document.getElementById("side-med-lbl").textContent = "median distance";
+      document.getElementById("side-kv").innerHTML = `
+        <dt>Opening count</dt><dd>${b.n} stores</dd>
+        <dt>Interquartile range (Q1–Q3)</dt><dd>${b.q1.toFixed(2)}–${b.q3.toFixed(2)} km (width ${b.iqr.toFixed(2)})</dd>
+        <dt>Whisker bounds (1.5 × IQR)</dt><dd>${b.wlo.toFixed(2)}–${b.whi.toFixed(2)} km</dd>
+        <dt>Outliers beyond upper whisker</dt><dd>${b.outliers.length} stores (max ${b.max.toFixed(2)} km)</dd>
+        <dt>Mean distance</dt><dd>${b.mean.toFixed(2)} km</dd>
+      `;
+    }
+  }
+
+  function select(idx) { activeIdx = idx; render(); }
+
+  svg.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); select(activeIdx === null ? 0 : Math.min(2, activeIdx + 1)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); select(activeIdx === null ? 2 : Math.max(0, activeIdx - 1)); }
+    else if (e.key === "Escape") { e.preventDefault(); select(null); }
+  });
+
+  render();
+})();
+
+(() => {
+  const inStory = window.self !== window.top;
+  const wrap = document.getElementById("app") || document.querySelector("main");
+  if (inStory) document.documentElement.classList.add("in-story");
+  let lastH = 0, queued = 0;
+  function postHeight() {
+    queued = 0;
+    if (!inStory || !wrap) return;
+    const h = Math.ceil(wrap.getBoundingClientRect().height) + 6;
+    if (h > 80 && h !== lastH) {
+      lastH = h;
+      try {
+        window.parent.postMessage(JSON.stringify({
+          context: "iframe.resize",
+          src: window.location.href,
+          height: h
+        }), "*");
+      } catch {}
+    }
+  }
+  function schedule() { if (!queued) queued = requestAnimationFrame(postHeight); }
+  if ("ResizeObserver" in window && wrap) new ResizeObserver(schedule).observe(wrap);
+  window.addEventListener("resize", schedule);
+  document.addEventListener("toggle", () => { schedule(); setTimeout(postHeight, 60); }, true);
+  document.fonts && document.fonts.ready.then(schedule);
+  window.addEventListener("load", schedule);
+  window.__postStoryHeight = postHeight;
+  schedule();
+})();
+
+</script></body></html>
